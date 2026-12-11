@@ -12,6 +12,7 @@ The free GitHub Pages option for a personal GitHub account requires a public rep
 2. Select **Use this template** and create a repository under your own account.
 3. Keep the repository public if you intend to use free GitHub Pages.
 4. Make sure GitHub Actions are enabled for the repository.
+5. Open **Settings → Actions → General → Workflow permissions** and select **Read and write permissions**. The workflow still scopes its token to the specific permissions it needs.
 
 ## 2. Add your Letterboxd export
 
