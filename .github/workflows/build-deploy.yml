@@ -38,6 +38,12 @@ jobs:
           python-version: '3.12'
       - name: Run Python tests
         run: python -m unittest discover -s tests/python -v
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run JavaScript tests
+        run: npm test
       - name: Process archive and prepare site
         env:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
