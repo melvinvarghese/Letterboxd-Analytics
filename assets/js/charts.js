@@ -10,12 +10,18 @@ export function barPercent(value,max) {
   if(!Number.isFinite(numeric)||!Number.isFinite(maximum)||numeric<=0||maximum<=0)return 0;
   return Math.max(0,Math.min(100,numeric/maximum*100));
 }
+export function activityAxisLabels(labels,maxLabels=6) {
+  if(!Array.isArray(labels)||labels.length<=maxLabels)return Array.isArray(labels)?labels.slice():[];
+  const count=Math.max(2,maxLabels);
+  return Array.from({length:count},(_,index)=>labels[Math.round(index*(labels.length-1)/(count-1))]);
+}
 export function lineChartGeometry(values,width=720,height=180,padding=16) {
   if(!Array.isArray(values)||values.length===0||width<=padding*2||height<=padding*2)return [];
   const clean=values.map(value=>Number.isFinite(Number(value))?Math.max(0,Number(value)):0);
-  const maximum=Math.max(1,...clean),minimum=Math.min(0,...clean),range=maximum-minimum||1;
+  const maximum=Math.max(...clean),minimum=Math.min(...clean),flat=maximum===minimum;
+  const range=maximum-Math.min(0,minimum)||1;
   const innerWidth=width-padding*2,innerHeight=height-padding*2;
-  return clean.map((value,index)=>({x:clean.length===1?width/2:padding+index*innerWidth/(clean.length-1),y:height-padding-((value-minimum)/range)*innerHeight}));
+  return clean.map((value,index)=>({x:clean.length===1?width/2:padding+index*innerWidth/(clean.length-1),y:flat?height/2:height-padding-((value-Math.min(0,minimum))/range)*innerHeight}));
 }
 export function renderActivityChart(container,rows) {
   if(!container)return; const chart=prepareActivityChart(rows);
@@ -23,7 +29,7 @@ export function renderActivityChart(container,rows) {
   const points=lineChartGeometry(chart.values);
   const line=points.map((point,index)=>`${index?'L':'M'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
   const area=`${line} L ${points.at(-1).x.toFixed(1)} 164 L ${points[0].x.toFixed(1)} 164 Z`;
-  const labels=chart.labels.map(label=>`<span>${label}</span>`).join('');
+  const labels=activityAxisLabels(chart.labels).map(label=>`<span>${label}</span>`).join('');
   container.innerHTML=`<svg class="activity-svg" viewBox="0 0 720 180" role="img" aria-label="Monthly films watched: ${chart.labels.map((label,i)=>`${label}: ${chart.values[i]}`).join(', ')}" preserveAspectRatio="none"><path class="chart-area" d="${area}"></path><path class="chart-line" d="${line}"></path>${points.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="3.5"></circle>`).join('')}</svg><div class="chart-axis">${labels}</div>`;
 }
 export function renderRatingChart(container,rows) {
