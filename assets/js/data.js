@@ -34,7 +34,7 @@ export function normalizeDashboard(library, analytics) {
 
 export function filmPosterUrl(path, size = 'w342') {
   const allowedSizes = new Set(['w185', 'w342', 'w500', 'original']);
-  if (typeof path !== 'string' || !/^\\/[a-zA-Z0-9/_-]+\\.(?:jpg|jpeg|png|webp)$/i.test(path) || path.startsWith('//') || path.includes('..')) return null;
+  if (typeof path !== 'string' || !/^\/[a-zA-Z0-9/_-]+\.(?:jpg|jpeg|png|webp)$/i.test(path) || path.startsWith('//') || path.includes('..')) return null;
   const safeSize = allowedSizes.has(size) ? size : 'w342';
   return `https://image.tmdb.org/t/p/${safeSize}${path}`;
 }
