@@ -36,7 +36,7 @@ After the initial import, you do not need to upload the ZIP again. The daily wor
 
 ## Project status
 
-The first implementation is being developed on a feature branch. Do not treat the repository as ready for personal data until the initial release has been tested and the privacy guide reviewed.
+The initial implementation has been merged into `main`. The project is still in its validation stage: complete a synthetic-data end-to-end test and review the privacy guide before using a real Letterboxd export.
 
 ## Credits and trademarks
 
