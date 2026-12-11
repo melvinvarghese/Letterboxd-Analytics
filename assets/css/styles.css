@@ -256,3 +256,13 @@ button, select, input { accent-color: var(--green); }
 .clear-filters { margin-top: 16px; padding: 10px 16px; border: 1px solid var(--green-line); border-radius: 6px; background: transparent; color: var(--green); font-size: 12px; font-weight: 700; cursor: pointer; }
 .clear-filters:hover { background: var(--green-soft); }
 .clear-filters:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.film-card-date { margin: 4px 0 0; color: var(--dim); font-size: 10px; }
+.film-card-details { margin-top: 8px; }
+.film-card-details summary { color: var(--green); font-size: 10px; font-weight: 700; cursor: pointer; }
+.film-card-details summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.diary-list { max-height: 190px; overflow: auto; margin: 9px 0 0; padding: 0 0 0 12px; border-left: 1px solid var(--line); list-style: none; }
+.diary-list li { margin: 0 0 10px; color: var(--muted); font-size: 11px; }
+.diary-entry-meta { display: flex; flex-wrap: wrap; gap: 9px; }
+.diary-entry-rating { color: var(--green); font-weight: 700; }
+.diary-entry-review { margin: 4px 0 0; color: #c1cbc3; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
