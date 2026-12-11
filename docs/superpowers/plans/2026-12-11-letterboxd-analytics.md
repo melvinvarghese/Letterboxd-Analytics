@@ -40,8 +40,8 @@
 - `scripts/letterboxd/tmdb.py` — TMDB client, matching, enrichment and safe retry/error behavior.
 - `scripts/letterboxd/store.py` — JSON database load, validation, merge and atomic save.
 - `scripts/letterboxd/analytics.py` — precomputed aggregate statistics and timelines.
-- `scripts/letterboxd/build.py` — orchestration for import/sync/build modes.
-- `scripts/letterboxd/__init__.py` — package marker.
+- `scripts/letterboxd/build.py` — orchestration for import/sync/build modes and staging the deployable `_site/` directory.
+- `scripts/__init__.py` and `scripts/letterboxd/__init__.py` — package markers.
 - `tests/python/` — standard-library unit and integration tests.
 - `index.html` — dashboard shell and semantic page regions.
 - `assets/css/styles.css` — responsive visual system and components.
@@ -99,10 +99,10 @@
 - Recognise available Letterboxd export files by filename and CSV headers rather than assuming every file exists.
 
 - [ ] **Step 1: Write failing tests** for diary, ratings, reviews, watched history and watchlist CSVs; include missing files, reordered headers, UTF-8 BOM, blank rows, duplicate rows and malformed rows.
-- [ ] **Step 2: Run** `python -m unittest tests.python.test_importer -v`; confirm expected failures.
+- [ ] **Step 2: Run** `python -m unittest discover -s tests/python -p 'test_importer.py' -v`; confirm expected failures.
 - [ ] **Step 3: Implement** safe ZIP inspection (reject path traversal), CSV decoding and normalisation in `importer.py`.
 - [ ] **Step 4: Add a regression test** proving a malformed optional file does not discard valid diary entries from other files.
-- [ ] **Step 5: Run** the importer test module and full Python suite; confirm pass.
+- [ ] **Step 5: Run** `python -m unittest discover -s tests/python -p 'test_importer.py' -v` and the full Python suite; confirm pass.
 - [ ] **Step 6: Commit** with message `feat: import Letterboxd export archives`.
 
 ## Task 3: TMDB enrichment
@@ -118,10 +118,10 @@
 - Inject a fake client in tests so tests never require network access or a real key.
 
 - [ ] **Step 1: Write failing tests** for title/year matching, existing TMDB IDs, no match, missing key, timeout, rate limit and malformed response.
-- [ ] **Step 2: Run** `python -m unittest tests.python.test_tmdb -v`; confirm expected failures.
+- [ ] **Step 2: Run** `python -m unittest discover -s tests/python -p 'test_tmdb.py' -v`; confirm expected failures.
 - [ ] **Step 3: Implement** a small standard-library HTTP client with timeout, bounded retry for transient responses and explicit error classification.
 - [ ] **Step 4: Add a regression test** confirming enrichment failure leaves existing film metadata unchanged.
-- [ ] **Step 5: Run** the TMDB tests and full Python suite; confirm pass.
+- [ ] **Step 5: Run** `python -m unittest discover -s tests/python -p 'test_tmdb.py' -v` and the full Python suite; confirm pass.
 - [ ] **Step 6: Commit** with message `feat: enrich film metadata with TMDB`.
 
 ## Task 4: RSS parsing and incremental sync
@@ -138,11 +138,11 @@
 - Do not infer that an absent item has been deleted; RSS is a limited incremental source.
 
 - [ ] **Step 1: Write failing tests** for valid feed, duplicates, missing GUID, optional fields, reordered feed items, malformed XML and network errors.
-- [ ] **Step 2: Run** `python -m unittest tests.python.test_rss -v`; confirm expected failures.
+- [ ] **Step 2: Run** `python -m unittest discover -s tests/python -p 'test_rss.py' -v`; confirm expected failures.
 - [ ] **Step 3: Implement** RSS parsing using Python XML facilities and safe feed item normalisation.
 - [ ] **Step 4: Implement** idempotent sync against the persistent database.
 - [ ] **Step 5: Add a regression test** proving repeated sync runs do not duplicate records and a short feed does not erase older history.
-- [ ] **Step 6: Run** the RSS tests and full Python suite; confirm pass.
+- [ ] **Step 6: Run** `python -m unittest discover -s tests/python -p 'test_rss.py' -v` and the full Python suite; confirm pass.
 - [ ] **Step 7: Commit** with message `feat: sync new Letterboxd diary entries from RSS`.
 
 ## Task 5: Analytics aggregation and build orchestration
@@ -161,12 +161,12 @@
 - Keep all aggregates derived from source records; do not overwrite source facts with calculated values.
 
 - [ ] **Step 1: Write failing analytics tests** using synthetic data for empty libraries, multiple watches, unrated films, missing runtime and calendar boundaries.
-- [ ] **Step 2: Run** `python -m unittest tests.python.test_analytics -v`; confirm expected failures.
+- [ ] **Step 2: Run** `python -m unittest discover -s tests/python -p 'test_analytics.py' -v`; confirm expected failures.
 - [ ] **Step 3: Implement** deterministic aggregation in `analytics.py`.
 - [ ] **Step 4: Write failing orchestration tests** for import, sync, build-only, missing secrets and partial API failure using fake clients.
 - [ ] **Step 5: Implement** CLI entry point `python -m scripts.letterboxd.build --mode {import|sync|build}` and structured, secret-safe diagnostics.
-- [ ] **Step 6: Run** all Python tests; confirm pass.
-- [ ] **Step 7: Commit** with message `feat: calculate cinema analytics and orchestrate builds`.
+- [ ] **Step 7: Run** all Python tests; confirm pass.
+- [ ] **Step 8: Commit** with message `feat: calculate cinema analytics and orchestrate builds`.
 
 ## Task 6: Editorial dashboard and interactive analytics
 
@@ -193,7 +193,7 @@
 - [ ] **Step 4: Implement** semantic page structure and editorial visual system in `index.html` and `styles.css`: deep charcoal surfaces, green accent, warm typography, poster-led sections and responsive navigation.
 - [ ] **Step 5: Implement** chart rendering and application bootstrap in `charts.js` and `app.js`.
 - [ ] **Step 6: Add tests** for keyboard-operable controls, missing artwork fallback, empty state and reduced-motion CSS behavior (static assertions where appropriate).
-- [ ] **Step 7: Run** Node tests and verify the site locally at narrow mobile and desktop widths; check console errors, keyboard navigation and contrast.
+- [ ] **Step 7: Run** Node tests and verify the staged `_site/` output locally at narrow mobile and desktop widths; check console errors, keyboard navigation and contrast.
 - [ ] **Step 8: Commit** with message `feat: build cinematic analytics dashboard`.
 
 ## Task 7: GitHub Actions and Pages deployment
