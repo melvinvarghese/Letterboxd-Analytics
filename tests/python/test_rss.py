@@ -25,6 +25,12 @@ class RSSTests(unittest.TestCase):
         feed=FEED.replace(b'<guid>entry-1</guid>',b'')
         a=fetch_rss_entries('https://letterboxd.com/melvin/rss/',FeedClient(feed)); b=fetch_rss_entries('https://letterboxd.com/melvin/rss/',FeedClient(feed))
         self.assertEqual(a[0].entry.entry_id,b[0].entry.entry_id)
+    def test_review_edits_without_a_guid_keep_the_same_entry_id(self):
+        feed=FEED.replace(b'<guid>entry-1</guid>',b'').replace(b'Thought-provoking.',b'Changed review')
+        first=FEED.replace(b'<guid>entry-1</guid>',b'')
+        a=fetch_rss_entries('https://letterboxd.com/melvin/rss/',FeedClient(first))[0]
+        b=fetch_rss_entries('https://letterboxd.com/melvin/rss/',FeedClient(feed))[0]
+        self.assertEqual(a.entry.entry_id,b.entry.entry_id)
     def test_duplicate_items_are_deduplicated(self):
         item=FEED[FEED.index(b'<item>'):FEED.index(b'</channel>')]
         feed=FEED.replace(b'</channel>',item+b'</channel>')
