@@ -22,6 +22,12 @@ class ImporterTests(unittest.TestCase):
         row = '2026-02-01,Arrival,2016,https://letterboxd.com/film/arrival/\n'
         result = parse_export_zip(self.make_zip({'diary.csv': 'Date,Name,Year,Letterboxd URI\n' + row + '\n' + row}))
         self.assertEqual(len(result.diary), 1)
+    def test_editing_review_does_not_create_a_second_diary_entry(self):
+        first = 'Date,Name,Year,Letterboxd URI,Rating,Review\\n2026-02-01,Arrival,2016,https://letterboxd.com/film/arrival/,4,First review\\n'
+        second = first.replace('First review', 'Updated review')
+        a = parse_export_zip(self.make_zip({'diary.csv': first}))
+        b = parse_export_zip(self.make_zip({'diary.csv': second}))
+        self.assertEqual(a.diary[0].entry_id, b.diary[0].entry_id)
     def test_malformed_optional_csv_does_not_discard_valid_diary(self):
         result = parse_export_zip(self.make_zip({'diary.csv': 'Date,Name,Year,Letterboxd URI\n2026-02-01,Arrival,2016,https://letterboxd.com/film/arrival/\n', 'reviews.csv': b'\xff\xfe\x00'}))
         self.assertEqual(len(result.diary), 1); self.assertTrue(any('reviews.csv' in warning for warning in result.warnings))
