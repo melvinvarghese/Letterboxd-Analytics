@@ -95,7 +95,7 @@
 
 **Interfaces:**
 - Consumes: Task 1 `Film`, `DiaryEntry`, `Database`.
-- Produces: `parse_export_zip(zip_path) -> ImportResult`; `ImportResult` contains films, diary entries, warnings and source counts.
+- Produces: `parse_export_zip(zip_path) -> ImportResult`; the initial archive path is `imports/letterboxd-export.zip`; `ImportResult` contains films, diary entries, warnings and source counts.
 - Recognise available Letterboxd export files by filename and CSV headers rather than assuming every file exists.
 
 - [ ] **Step 1: Write failing tests** for diary, ratings, reviews, watched history and watchlist CSVs; include missing files, reordered headers, UTF-8 BOM, blank rows, duplicate rows and malformed rows.
@@ -183,7 +183,7 @@
 
 **Interfaces:**
 - Consumes: `data/library.json` and `data/analytics.json` produced by Task 5.
-- Produces: responsive Home/Overview, Cinematic DNA and Film Library views.
+- Produces: responsive Home/Overview, Cinematic DNA and Film Library views. Use relative asset and data URLs so the site works both at a project Pages path (for example, `username.github.io/repository/`) and with a custom domain.
 - Export pure functions for data validation, filtering, sorting and chart-series preparation so Node's built-in test runner can test them.
 - Use accessible SVG/CSS charts and native browser APIs; no chart framework or bundler by default.
 
@@ -205,7 +205,7 @@
 - Modify: `scripts/letterboxd/build.py` only if workflow integration requires a tested CLI adjustment.
 
 **Interfaces:**
-- Consumes: Task 5 build modes; Task 6 static site; repository secrets `TMDB_API_KEY` and `LETTERBOXD_RSS_URL`.
+- Consumes: Task 5 build modes; Task 6 static site; uploaded archive at `imports/letterboxd-export.zip`; repository secrets `TMDB_API_KEY` and `LETTERBOXD_RSS_URL`.
 - Produces: one workflow supporting manual import/build/refresh and scheduled daily RSS sync, persistent database commit and Pages deployment.
 - Default schedule proposal: `30 1 * * *` UTC (07:00 IST); document that GitHub scheduling is best-effort and users can change the cron expression.
 - Grant only the required workflow permissions: contents write for persistent data commit, pages write and id-token write for Pages deployment.
