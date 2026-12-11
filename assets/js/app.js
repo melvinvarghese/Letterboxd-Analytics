@@ -14,13 +14,37 @@ function makePoster(film,size='w342'){
   else frame.append(makePosterFallback(film));return frame;
 }
 function makePosterFallback(film){const fallback=document.createElement('div');fallback.className='poster-fallback';fallback.textContent=film.title||'Film';return fallback;}
+function formatDiaryDate(value){
+  const dateText=String(value||'');
+  if(dateText.length!==10||dateText[4]!=='-'||dateText[7]!=='-')return dateText||'Unknown date';
+  const date=new Date(dateText+'T00:00:00');
+  return Number.isNaN(date.valueOf())?dateText:new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric'}).format(date);
+}
 function makeFilmCard(film){
-  const article=document.createElement('article');article.className='film-card';const filmUrl=safeLetterboxdUrl(film.letterboxd_uri),poster=makePoster(film);
-  if(filmUrl){const link=document.createElement('a');link.className='film-card-link';link.href=filmUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label',`Open ${film.title} on Letterboxd`);link.append(poster);article.append(link);}else article.append(poster);
+  const article=document.createElement('article');article.className='film-card';
+  const filmUrl=safeLetterboxdUrl(film.letterboxd_uri),poster=makePoster(film);
+  if(filmUrl){const link=document.createElement('a');link.className='film-card-link';link.href=filmUrl;link.target='_blank';link.rel='noopener noreferrer';link.setAttribute('aria-label','Open '+film.title+' on Letterboxd');link.append(poster);article.append(link);}else article.append(poster);
   const title=document.createElement('span');title.className='film-card-title';title.textContent=film.title||'Untitled film';article.append(title);
   const meta=document.createElement('div');meta.className='film-card-meta';const year=document.createElement('span');year.textContent=film.release_year||'—';
-  const rating=document.createElement('span');rating.className='film-card-rating';rating.textContent=film.latestRating==null?'':`★ ${Number(film.latestRating).toFixed(1)}`;
-  meta.append(year,rating);article.append(meta);return article;
+  const rating=document.createElement('span');rating.className='film-card-rating';rating.textContent=film.latestRating==null?'':'★ '+Number(film.latestRating).toFixed(1);
+  meta.append(year,rating);article.append(meta);
+  if(film.lastWatched){const date=document.createElement('p');date.className='film-card-date';date.textContent='Last watched '+formatDiaryDate(film.lastWatched);article.append(date);}
+  const diaryEntries=Array.isArray(film.diaryEntries)?film.diaryEntries.slice().reverse():[];
+  if(diaryEntries.length){
+    const details=document.createElement('details');details.className='film-card-details';
+    const summary=document.createElement('summary');summary.textContent='Diary · '+diaryEntries.length;
+    const list=document.createElement('ul');list.className='diary-list';
+    diaryEntries.forEach(entry=>{
+      const item=document.createElement('li');const entryMeta=document.createElement('div');entryMeta.className='diary-entry-meta';
+      const watched=document.createElement('span');watched.textContent=formatDiaryDate(entry.watched_date);entryMeta.append(watched);
+      if(entry.rating!=null){const entryRating=document.createElement('span');entryRating.className='diary-entry-rating';entryRating.textContent='★ '+Number(entry.rating).toFixed(1);entryMeta.append(entryRating);}
+      item.append(entryMeta);
+      if(entry.review){const review=document.createElement('p');review.className='diary-entry-review';review.textContent=entry.review;item.append(review);}
+      list.append(item);
+    });
+    details.append(summary,list);article.append(details);
+  }
+  return article;
 }
 function renderFeatured(){
   const film=dashboard.films.slice().filter(item=>item.lastWatched).sort((a,b)=>String(b.lastWatched).localeCompare(String(a.lastWatched)))[0];
