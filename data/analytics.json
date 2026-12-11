@@ -1,0 +1,12 @@
+{
+  "generated_at": null,
+  "totals": {"films_watched": 0, "diary_entries": 0, "hours_watched": 0, "average_rating": null, "current_streak_days": 0, "longest_streak_days": 0},
+  "rating_distribution": [],
+  "activity_by_month": [],
+  "activity_by_year": [],
+  "genres": [],
+  "directors": [],
+  "countries": [],
+  "decades": [],
+  "top_films": []
+}

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0d0b">
+  <meta name="description" content="A personal Letterboxd analytics dashboard. Explore your film diary, viewing patterns and cinematic taste.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Letterboxd Analytics — Your cinema, in perspective">
+  <meta property="og:description" content="A personal film diary, transformed into an interactive cinema observatory.">
+  <meta property="og:image" content="assets/og-image.svg">
+  <title>Letterboxd Analytics — Your cinema, in perspective</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Letterboxd Analytics home">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="brand-name">LETTERBOXD <b>ANALYTICS</b></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="#overview" aria-current="page">Overview</a>
+        <a href="#cinematic-dna">Cinematic DNA</a>
+        <a href="#library">Film library</a>
+      </nav>
+      <div class="header-meta"><span class="live-dot"></span><span>PERSONAL ARCHIVE</span></div>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL CINEMA OBSERVATORY</p>
+        <h1 id="hero-title">A life in<br><em>films.</em></h1>
+        <p class="hero-lead">Every film leaves a trace. This is the story your watchlist, diary and ratings tell together.</p>
+        <div class="hero-note"><span class="hero-note-index">01</span><span>YOUR FILM HISTORY, SEEN FROM EVERY ANGLE</span></div>
+      </div>
+      <aside class="featured-film" id="featured-film" aria-label="Most recently watched film">
+        <div class="featured-poster" id="featured-poster">
+          <div class="poster-placeholder"><span class="placeholder-mark">L/A</span><span>YOUR NEXT FRAME<br>STARTS HERE</span></div>
+        </div>
+        <div class="featured-caption">
+          <div><p class="eyebrow">LATEST ENTRY</p><h2 id="featured-title">Your story starts here</h2><p id="featured-meta">Import your Letterboxd diary to begin.</p></div>
+          <span class="featured-arrow" aria-hidden="true">↗</span>
+        </div>
+      </aside>
+      <div class="hero-stats" id="overview">
+        <article class="hero-stat"><span class="stat-label">FILMS WATCHED</span><strong id="stat-films">0</strong><span class="stat-foot">Unique titles</span></article>
+        <article class="hero-stat"><span class="stat-label">TIME AT THE MOVIES</span><strong id="stat-hours">0</strong><span class="stat-foot">Estimated from known runtimes</span></article>
+        <article class="hero-stat"><span class="stat-label">AVERAGE RATING</span><strong id="stat-rating">—</strong><span class="stat-foot">Out of five stars</span></article>
+        <article class="hero-stat"><span class="stat-label">DIARY ENTRIES</span><strong id="stat-entries">0</strong><span class="stat-foot">Including rewatches</span></article>
+        <article class="hero-stat"><span class="stat-label">VIEWING STREAK</span><strong id="stat-streak">0 days</strong><span class="stat-foot">Longest: <span id="stat-longest-streak">0 days</span></span></article>
+      </div>
+    </section>
+    <section class="section section-activity" aria-labelledby="activity-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE VIEWING RHYTHM <span class="section-index">/ 01</span></p><h2 id="activity-title">Your viewing, <em>frame by frame.</em></h2></div>
+        <p class="section-description">A timeline of the films you watched and the ratings you gave them.</p>
+      </div>
+      <div class="activity-grid">
+        <article class="panel timeline-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">WATCHING ACTIVITY</span><h3>Films over time</h3></div><span class="panel-unit">ENTRIES / MONTH</span></div>
+          <div id="activity-chart" class="activity-chart"><p class="chart-empty">Your viewing timeline will appear here after your diary is imported.</p></div>
+        </article>
+        <article class="panel rating-panel">
+          <div class="panel-heading"><div><span class="panel-kicker">YOUR VERDICT</span><h3>Rating distribution</h3></div><span class="panel-unit">STARS / 5</span></div>
+          <div id="rating-chart" class="rating-chart"><p class="chart-empty">Ratings will appear here when your diary includes them.</p></div>
+        </article>
+      </div>
+      <div class="recent-section">
+        <div class="subsection-heading"><div><p class="eyebrow">FRESH FROM THE DIARY</p><h3>Recently watched</h3></div><a class="text-link" href="#library">Browse the library <span aria-hidden="true">↗</span></a></div>
+        <div class="recent-grid" id="recent-films"><p class="empty-inline">Your recent films will appear here.</p></div>
+      </div>
+    </section>
+    <section class="section section-dna" id="cinematic-dna" aria-labelledby="dna-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">THE SHAPE OF YOUR TASTE <span class="section-index">/ 02</span></p><h2 id="dna-title">Your cinematic <em>DNA.</em></h2></div>
+        <p class="section-description">The genres, filmmakers and places that keep finding their way into your cinema.</p>
+      </div>
+      <div class="dna-grid">
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">REPEATED THEMES</span><h3>Favourite genres</h3></div><span class="panel-unit">TOP 6</span></div><div class="breakdown-list" id="genre-breakdown"><p class="chart-empty">Genre patterns will appear as your library grows.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">BEHIND THE CAMERA</span><h3>Directors you return to</h3></div><span class="panel-unit">TOP 6</span></div><div class="breakdown-list" id="director-breakdown"><p class="chart-empty">Your most-watched directors will appear here.</p></div></article>
+        <article class="panel dna-panel dna-panel-wide"><div class="panel-heading"><div><span class="panel-kicker">A WORLD OF STORIES</span><h3>Where your films come from</h3></div><span class="panel-unit">COUNTRIES</span></div><div class="breakdown-list breakdown-columns" id="country-breakdown"><p class="chart-empty">Production countries will appear here.</p></div></article>
+        <article class="panel dna-panel dna-panel-wide"><div class="panel-heading"><div><span class="panel-kicker">TIME CAPSULE</span><h3>The decades you explore</h3></div><span class="panel-unit">RELEASE DECADE</span></div><div class="decade-list" id="decade-breakdown"><p class="chart-empty">Release-decade patterns will appear here.</p></div></article>
+      </div>
+    </section>
+    <section class="section section-library" id="library" aria-labelledby="library-title">
+      <div class="section-heading library-heading">
+        <div><p class="eyebrow">THE COMPLETE COLLECTION <span class="section-index">/ 03</span></p><h2 id="library-title">The film <em>library.</em></h2></div>
+        <p class="section-description"><span id="library-count">0 films</span> in your personal archive. Search, sort and revisit any frame.</p>
+      </div>
+      <div class="library-toolbar">
+        <label class="search-field"><span class="sr-only">Search films, directors and genres</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="film-search" type="search" placeholder="Search films, directors, genres…" autocomplete="off"></label>
+        <label class="select-field"><span class="sr-only">Filter by genre</span><select id="genre-filter"><option value="">All genres</option></select></label>
+        <label class="select-field"><span class="sr-only">Filter by decade</span><select id="decade-filter"><option value="">All decades</option></select></label>
+        <label class="select-field"><span class="sr-only">Filter by rating</span><select id="rating-filter"><option value="">Any rating</option><option value="4.5">4.5 stars and up</option><option value="4">4 stars and up</option><option value="3">3 stars and up</option><option value="2">2 stars and up</option></select></label>
+        <label class="select-field sort-field"><span class="sr-only">Sort films</span><select id="sort-films"><option value="recent">Recently watched</option><option value="rating">Highest rated</option><option value="watches">Most watched</option><option value="title">Title A–Z</option></select></label>
+      </div>
+      <p class="library-result" id="library-result" aria-live="polite">Showing 0 films</p>
+      <div class="film-grid" id="film-grid"><div class="empty-library"><span class="empty-library-mark">L/A</span><h3>Your library is waiting.</h3><p>Import your Letterboxd export to see every film, rating and diary entry gathered in one place.</p></div></div>
+      <div class="empty-state" id="empty-state" hidden>
+        <span class="empty-state-mark">01 / START HERE</span><h3>Bring your film history into focus.</h3>
+        <p>Upload your Letterboxd export ZIP to <code>imports/letterboxd-export.zip</code>, add your TMDB API key and RSS feed as GitHub Actions secrets, then run the initial import workflow.</p>
+        <p class="privacy-note">Privacy note: this free GitHub Pages setup uses a public repository. Committed diary data and Git history can be viewed by anyone.</p>
+        <a class="text-link" href="docs/SETUP.md" target="_blank" rel="noopener noreferrer">Read the setup guide <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>LETTERBOXD <b>ANALYTICS</b></span></div>
+    <p>A personal cinema observatory. Built for your own film history.</p>
+    <p class="footer-privacy">Your dashboard is public when deployed through free GitHub Pages from a public repository.</p>
+    <a href="#top" class="back-top">BACK TO TOP ↑</a>
+  </footer>
+  <div class="load-status" id="load-status" role="status" aria-live="polite">Loading your cinema archive…</div>
+</body>
+</html>
