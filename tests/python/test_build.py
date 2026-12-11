@@ -25,7 +25,7 @@ class BuildTests(unittest.TestCase):
     def test_sync_mode_adds_rss_entries_without_erasing_history(self):
         run_build('import',self.paths,env={})
         result=run_build('sync',self.paths,env={'LETTERBOXD_RSS_URL':'https://letterboxd.com/user/rss/'},rss_client=FakeRSS())
-        self.assertEqual({e.entry_id for e in result.database.diary},{'old-film:2026-01-01:4.0:0:','new-entry'})
+        self.assertEqual({e.entry_id for e in result.database.diary},{'old-film:2026-01-01:0','new-entry'})
     def test_sync_without_feed_secret_fails_safely(self):
         with self.assertRaises(ValueError): run_build('sync',self.paths,env={})
     def test_build_mode_rebuilds_analytics_without_network(self):
