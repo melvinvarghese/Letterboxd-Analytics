@@ -133,7 +133,7 @@
 
 **Interfaces:**
 - Consumes: Letterboxd RSS URL from `LETTERBOXD_RSS_URL`; existing Task 1 database.
-- Produces: `fetch_rss_entries(feed_url, client=None) -> list[DiaryEntry]`; `sync_rss(existing, feed_entries) -> SyncResult`.
+- Produces: `fetch_rss_entries(feed_url, client=None) -> list[RSSItem]`, where each item contains its normalised `Film` and `DiaryEntry`; `sync_rss(existing, feed_entries) -> SyncResult` returns the merged database and IDs of newly seen records.
 - Use stable RSS GUID when available; otherwise derive a deterministic key from feed URL/item link, film identity and watched date.
 - Do not infer that an absent item has been deleted; RSS is a limited incremental source.
 
