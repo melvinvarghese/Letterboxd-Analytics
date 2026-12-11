@@ -1,0 +1,83 @@
+name: Build and deploy Letterboxd Analytics
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Choose which archive operation to run
+        required: true
+        default: sync
+        type: choice
+        options:
+          - import
+          - sync
+          - build
+  schedule:
+    - cron: '30 1 * * *'
+
+concurrency:
+  group: letterboxd-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run Python tests
+        run: python -m unittest discover -s tests/python -v
+      - name: Process archive and prepare site
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          LETTERBOXD_RSS_URL: ${{ secrets.LETTERBOXD_RSS_URL }}
+        run: |
+          set -euo pipefail
+          MODE="sync"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            MODE="${{ inputs.mode }}"
+          fi
+          echo "Running archive mode: $MODE"
+          python -m scripts.letterboxd.build --mode "$MODE"
+          if [[ "$MODE" == "import" ]]; then
+            git rm -f --ignore-unmatch imports/letterboxd-export.zip
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/library.json data/analytics.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update personal Letterboxd archive"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No archive changes to commit."
+          fi
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

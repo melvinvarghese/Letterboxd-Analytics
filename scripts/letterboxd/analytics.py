@@ -1,7 +1,7 @@
 """Deterministic aggregate metrics derived from the canonical diary database."""
 from __future__ import annotations
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 from .models import Database
 
 def calculate_analytics(database: Database, as_of_date: date | None = None) -> dict:
@@ -13,6 +13,20 @@ def calculate_analytics(database: Database, as_of_date: date | None = None) -> d
     months = Counter(entry.watched_date[:7] for entry in entries)
     years = Counter(int(entry.watched_date[:4]) for entry in entries)
     rating_counts = Counter(float(rating) for rating in ratings)
+    watch_days = sorted({date.fromisoformat(entry.watched_date) for entry in entries})
+    longest_streak = current_run = 0
+    previous_day = None
+    for watch_day in watch_days:
+        current_run = current_run + 1 if previous_day and watch_day == previous_day + timedelta(days=1) else 1
+        longest_streak = max(longest_streak, current_run)
+        previous_day = watch_day
+    current_streak = 0
+    if watch_days and watch_days[-1] >= as_of_date - timedelta(days=1):
+        current_streak = 1
+        for index in range(len(watch_days) - 1, 0, -1):
+            if watch_days[index] - watch_days[index - 1] != timedelta(days=1):
+                break
+            current_streak += 1
     genres, directors, countries, decades, film_counts = Counter(), Counter(), Counter(), Counter(), Counter()
     for entry in entries:
         film = film_by_id.get(entry.film_id)
@@ -28,6 +42,8 @@ def calculate_analytics(database: Database, as_of_date: date | None = None) -> d
             "diary_entries": len(entries),
             "hours_watched": round(runtime_minutes / 60, 1),
             "average_rating": round(sum(ratings) / len(ratings), 2) if ratings else None,
+            "current_streak_days": current_streak,
+            "longest_streak_days": longest_streak,
         },
         "rating_distribution": [{"rating": rating, "count": rating_counts[rating]} for rating in sorted(rating_counts)],
         "activity_by_month": [{"month": month, "count": months[month]} for month in sorted(months)],
