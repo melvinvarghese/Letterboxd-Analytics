@@ -62,7 +62,7 @@ def fetch_rss_entries(feed_url: str,client=None) -> list[RSSItem]:
         values=_children(node); title=values.get("filmtitle") or values.get("title",""); year_text=values.get("filmyear","")
         if not values.get("filmtitle"):
             import re
-            match=re.match(r"^(.*?),\\s*((?:18|19|20|21)\\d{2})(?:\\s+-.*)?$",title)
+            match=re.match(r"^(.*?),\s*((?:18|19|20|21)\d{2})(?:\s+-.*)?$",title)
             if match: title,year_text=match.group(1).strip(),year_text or match.group(2)
         year=int(year_text) if year_text.isdigit() else None
         film_uri=values.get("filmlbxuri","")
