@@ -31,7 +31,7 @@ class ImporterTests(unittest.TestCase):
         self.assertEqual(len(result.diary), 1)
 
     def test_malformed_optional_csv_does_not_discard_valid_diary(self):
-        result = parse_export_zip(self.make_zip({'diary.csv': 'Date,Name,Year,Letterboxd URI\n2026-02-01,Arrival,2016,https://letterboxd.com/film/arrival/\n', 'reviews.csv': '\xff\xfe\x00'}))
+        result = parse_export_zip(self.make_zip({'diary.csv': 'Date,Name,Year,Letterboxd URI\n2026-02-01,Arrival,2016,https://letterboxd.com/film/arrival/\n', 'reviews.csv': b'\xff\xfe\x00'}))
         self.assertEqual(len(result.diary), 1)
         self.assertTrue(any('reviews.csv' in warning for warning in result.warnings))
 
