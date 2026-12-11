@@ -70,7 +70,7 @@ def parse_export_zip(zip_path: str) -> ImportResult:
                 if old and (old.title != title or old.release_year != year): result.warnings.append(f"{diary_name} row {row_number}: conflicting film metadata for {film_id}")
                 else: films[film_id] = film
                 rating = _parse_rating(_first(row, "rating")); rewatch = _parse_bool(_first(row, "rewatch")); review = _first(row, "review") or None
-                entry_id = f"{film_id}:{watched}:{rating if rating is not None else 'unrated'}:{int(rewatch)}:{review or ''}"
+                entry_id = f"{film_id}:{watched}:{int(rewatch)}"
                 entries[entry_id] = DiaryEntry(entry_id=entry_id, film_id=film_id, watched_date=watched, rating=rating, review=review, source="letterboxd-export", rewatch=rewatch)
             except ValueError as exc: result.warnings.append(f"{diary_name} row {row_number}: {exc}")
     result.films = sorted(films.values(), key=lambda film: film.title.casefold())
