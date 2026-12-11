@@ -16,6 +16,11 @@ class RSSTests(unittest.TestCase):
         self.assertEqual(len(items),1); self.assertEqual(items[0].film.title,'Arrival')
         self.assertEqual(items[0].film.release_year,2016); self.assertEqual(items[0].entry.watched_date,'2026-02-01')
         self.assertEqual(items[0].entry.rating,4.0); self.assertEqual(items[0].entry.review,'Thought-provoking.')
+    def test_basic_rss_title_fallback_extracts_year_and_strips_rating(self):
+        feed = FEED.replace(b'<letterboxd:filmTitle xmlns:letterboxd="https://letterboxd.com">Arrival</letterboxd:filmTitle>', b'')
+        feed = feed.replace(b'<letterboxd:filmYear xmlns:letterboxd="https://letterboxd.com">2016</letterboxd:filmYear>', b'')
+        item = fetch_rss_entries('https://letterboxd.com/melvin/rss/', FeedClient(feed))[0]
+        self.assertEqual(item.film.title, 'Arrival'); self.assertEqual(item.film.release_year, 2016)
     def test_missing_guid_uses_deterministic_entry_id(self):
         feed=FEED.replace(b'<guid>entry-1</guid>',b'')
         a=fetch_rss_entries('https://letterboxd.com/melvin/rss/',FeedClient(feed)); b=fetch_rss_entries('https://letterboxd.com/melvin/rss/',FeedClient(feed))
