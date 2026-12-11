@@ -14,6 +14,10 @@ class AnalyticsTests(unittest.TestCase):
         db=Database(films=[Film('f1','Unknown')],diary=[DiaryEntry('e1','f1','2026-01-01')])
         totals=calculate_analytics(db,date(2026,12,11))['totals']
         self.assertEqual(totals['hours_watched'],0); self.assertIsNone(totals['average_rating'])
+    def test_current_and_longest_viewing_streaks_use_unique_watch_days(self):
+        db=Database(films=[Film('f1','One'),Film('f2','Two')],diary=[DiaryEntry('e1','f1','2026-12-08'),DiaryEntry('e2','f2','2026-12-08'),DiaryEntry('e3','f1','2026-12-09'),DiaryEntry('e4','f2','2026-12-11')])
+        totals=calculate_analytics(db,date(2026,12,11))['totals']
+        self.assertEqual(totals['current_streak_days'],1); self.assertEqual(totals['longest_streak_days'],2)
     def test_activity_uses_calendar_year_and_month_boundaries(self):
         db=Database(films=[Film('f1','One'),Film('f2','Two')],diary=[DiaryEntry('e1','f1','2025-12-31'),DiaryEntry('e2','f2','2026-01-01')])
         result=calculate_analytics(db,date(2026,12,11))
