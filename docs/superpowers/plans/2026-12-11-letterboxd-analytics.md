@@ -98,7 +98,7 @@
 - Produces: `parse_export_zip(zip_path) -> ImportResult`; the initial archive path is `imports/letterboxd-export.zip`; `ImportResult` contains films, diary entries, warnings and source counts.
 - Recognise available Letterboxd export files by filename and CSV headers rather than assuming every file exists.
 
-- [ ] **Step 1: Write failing tests** for diary, ratings, reviews, watched history and watchlist CSVs; include missing files, reordered headers, UTF-8 BOM, blank rows, duplicate rows and malformed rows.
+- [ ] **Step 1: Write failing tests** for diary CSV rows containing watched dates, ratings and reviews, plus watched.csv fallback; include missing optional files, reordered headers, UTF-8 BOM, blank rows, duplicate rows, edited reviews and malformed rows. Separate ratings/watchlist exports are not imported as diary entries.
 - [ ] **Step 2: Run** `python -m unittest discover -s tests/python -p 'test_importer.py' -v`; confirm expected failures.
 - [ ] **Step 3: Implement** safe ZIP inspection (reject path traversal), CSV decoding and normalisation in `importer.py`.
 - [ ] **Step 4: Add a regression test** proving a malformed optional file does not discard valid diary entries from other files.
@@ -133,7 +133,7 @@
 
 **Interfaces:**
 - Consumes: Letterboxd RSS URL from `LETTERBOXD_RSS_URL`; existing Task 1 database.
-- Produces: `fetch_rss_entries(feed_url, client=None) -> list[RSSItem]`, where each item contains its normalised `Film` and `DiaryEntry`; `sync_rss(existing, feed_entries) -> SyncResult` returns the merged database and IDs of newly seen records.
+- Produces: `fetch_rss_entries(feed_url, client=None) -> list[RSSItem]`, where each item contains its normalised `Film` and `DiaryEntry`; `sync_rss(existing, feed_entries) -> SyncResult` returns the merged database and IDs of newly seen records. RSS entries retain the feed GUID as their stable ID; export diary IDs are based on film, watched date and rewatch flag so edited review text updates the same record.
 - Use stable RSS GUID when available; otherwise derive a deterministic key from feed URL/item link, film identity and watched date.
 - Do not infer that an absent item has been deleted; RSS is a limited incremental source.
 
@@ -165,8 +165,8 @@
 - [ ] **Step 3: Implement** deterministic aggregation in `analytics.py`.
 - [ ] **Step 4: Write failing orchestration tests** for import, sync, build-only, missing secrets and partial API failure using fake clients.
 - [ ] **Step 5: Implement** CLI entry point `python -m scripts.letterboxd.build --mode {import|sync|build}` and structured, secret-safe diagnostics.
-- [ ] **Step 7: Run** all Python tests; confirm pass.
-- [ ] **Step 8: Commit** with message `feat: calculate cinema analytics and orchestrate builds`.
+- [ ] **Step 7: Add a regression test** for staging the static site and verify `_site/` contains the dashboard, assets and generated data.\n- [ ] **Step 8: Run** all Python tests; confirm pass.
+- [ ] **Step 9: Commit** with message `feat: calculate cinema analytics and orchestrate builds`.
 
 ## Task 6: Editorial dashboard and interactive analytics
 
