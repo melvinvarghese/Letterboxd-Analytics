@@ -1,5 +1,5 @@
 export function prepareActivityChart(rows) {
-  const clean=(Array.isArray(rows)?rows:[]).filter(row=>/^\\d{4}-\\d{2}$/.test(String(row?.month||''))&&Number.isFinite(Number(row.count))&&Number(row.count)>=0).map(row=>({month:String(row.month),count:Number(row.count)})).sort((a,b)=>a.month.localeCompare(b.month));
+  const clean=(Array.isArray(rows)?rows:[]).filter(row=>/^\d{4}-\d{2}$/.test(String(row?.month||''))&&Number.isFinite(Number(row.count))&&Number(row.count)>=0).map(row=>({month:String(row.month),count:Number(row.count)})).sort((a,b)=>a.month.localeCompare(b.month));
   return {labels:clean.map(row=>row.month),values:clean.map(row=>row.count),max:Math.max(0,...clean.map(row=>row.count))};
 }
 export function prepareRatingChart(rows) {
