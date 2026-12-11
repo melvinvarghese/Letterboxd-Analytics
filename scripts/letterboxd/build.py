@@ -67,7 +67,7 @@ def run_build(mode: str,paths: BuildPaths|None=None,env: dict|None=None,tmdb_cli
     save_database(database,paths.library)
     analytics=calculate_analytics(database,date.today())
     paths.analytics.parent.mkdir(parents=True,exist_ok=True)
-    paths.analytics.write_text(json.dumps(analytics,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    paths.analytics.write_text(json.dumps(analytics,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     _stage_site(paths)
     return BuildResult(database,analytics,warnings,imported_count,synced_count)
 
