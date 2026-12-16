@@ -127,9 +127,24 @@ def parse_export_zip(zip_path: str) -> ImportResult:
                 except UnicodeDecodeError:
                     result.warnings.append(f"{filename} is not valid UTF-8; it was skipped")
 
+        watched_ids = set()
+        added_dates = {}
+        short_ids = {}
+
+        def read_film(row, source, number):
+            film = _film_from_row(row, source, number, result)
+            if film and urlparse(film.letterboxd_uri or "").hostname == "boxd.it":
+                # Short codes are case-sensitive. Preserve legacy IDs where possible.
+                code = urlparse(film.letterboxd_uri).path.strip("/")
+                if short_ids.setdefault(film.film_id, code) != code:
+                    film = replace(film, film_id=f"{film.film_id}-{code}")
+            if film:
+                added_dates.setdefault(film.film_id, _first(row, "date"))
+            return film
+
         diary_rows = _rows(archive, diary_source, result)
         for row_number, row in enumerate(diary_rows, start=2):
-            film = _film_from_row(row, diary_source, row_number, result)
+            film = read_film(row, diary_source, row_number)
             watched = _first(row, "watched date", "date", "diary date")
             if not film or not watched:
                 if film:
@@ -156,9 +171,10 @@ def parse_export_zip(zip_path: str) -> ImportResult:
             watched_rows = _rows(archive, watched_file, result)
             result.source_counts[watched_file] = 0
             for row_number, row in enumerate(watched_rows, start=2):
-                film = _film_from_row(row, watched_file, row_number, result)
+                film = read_film(row, watched_file, row_number)
                 if not film:
                     continue
+                watched_ids.add(film.film_id)
                 old = films.get(film.film_id)
                 if old:
                     films[film.film_id] = replace(old, user_rating=old.user_rating or film.user_rating)
@@ -171,7 +187,7 @@ def parse_export_zip(zip_path: str) -> ImportResult:
             rating_rows = _rows(archive, ratings_file, result)
             result.source_counts[ratings_file] = 0
             for row_number, row in enumerate(rating_rows, start=2):
-                film = _film_from_row(row, ratings_file, row_number, result)
+                film = read_film(row, ratings_file, row_number)
                 if not film:
                     continue
                 old = films.get(film.film_id)
@@ -197,6 +213,19 @@ def parse_export_zip(zip_path: str) -> ImportResult:
     canonical_films: dict[str, Film] = {film.film_id: film for film in films.values()}
     for group in short_link_groups.values():
         if len(group) < 2:
+            continue
+        watched_group = [f for f in group if f.film_id in watched_ids]
+        if len(watched_group) > 1:
+            for alias in group:
+                if alias.film_id in watched_ids:
+                    continue
+                added = added_dates.get(alias.film_id)
+                matches = [f for f in watched_group if added and added_dates.get(f.film_id) == added]
+                if len(matches) == 1:
+                    remap[alias.film_id] = matches[0].film_id
+                    canonical_films.pop(alias.film_id)
+                else:
+                    result.warnings.append(f"Ambiguous diary link for {alias.title}")
             continue
         canonical = group[0]
         for duplicate in group[1:]:

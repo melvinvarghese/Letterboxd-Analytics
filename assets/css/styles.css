@@ -545,3 +545,13 @@ body { background: var(--bg); }
   .primary-nav { gap: 14px; }
   .film-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+
+@media (max-width: 1100px) {
+  .header-inner { flex-wrap: wrap; row-gap: 6px; }
+  .header-meta { flex-wrap: wrap; }
+  .primary-nav { flex-wrap: wrap; }
+}
+@media (max-height: 580px) {
+  .site-header { position: static; }
+  dialog { max-height: 92vh; overflow-y: auto; }
+}

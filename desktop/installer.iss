@@ -1,5 +1,5 @@
 #define AppName "Letterboxd Analytics"
-#define AppVersion "1.0.5"
+#define AppVersion "1.1.0"
 #define AppPublisher "Melvin Varghese"
 #define AppExeName "LetterboxdAnalytics.exe"
 
@@ -26,7 +26,7 @@ OutputBaseFilename=LetterboxdAnalytics-Setup-{#AppVersion}
 Compression=lzma2/ultra64
 SolidCompression=yes
 WizardStyle=modern
-VersionInfoVersion=1.0.5.0
+VersionInfoVersion=1.1.0.0
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=Letterboxd Analytics Setup
 VersionInfoProductName={#AppName}
@@ -38,14 +38,13 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [Files]
 Source: "..\dist\LetterboxdAnalytics\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\build\MicrosoftEdgeWebView2Setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not IsWebView2RuntimeInstalled
+Source: "..\build\MicrosoftEdgeWebView2Setup.exe"; Flags: dontcopy
 
 [Icons]
 Name: "{group}\{#AppName}"; Filename: "{app}\{#AppExeName}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{tmp}\MicrosoftEdgeWebView2Setup.exe"; Parameters: "/silent /install"; StatusMsg: "Preparing Microsoft Edge WebView2 for Letterboxd Analytics..."; Flags: waituntilterminated; Check: not IsWebView2RuntimeInstalled
 Filename: "{app}\{#AppExeName}"; Description: "Launch Letterboxd Analytics"; Flags: postinstall nowait skipifsilent
 
 [Code]
@@ -74,4 +73,15 @@ begin
     MachineKey := 'SOFTWARE\Microsoft\EdgeUpdate\Clients\' + WebView2ClientId;
 
   Result := RuntimeAt(HKLM, MachineKey);
+end;
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var
+  Code: Integer;
+begin
+  Result := '';
+  if IsWebView2RuntimeInstalled then Exit;
+  ExtractTemporaryFile('MicrosoftEdgeWebView2Setup.exe');
+  if not Exec(ExpandConstant('{tmp}\MicrosoftEdgeWebView2Setup.exe'), '/silent /install', '',
+              SW_HIDE, ewWaitUntilTerminated, Code) or not IsWebView2RuntimeInstalled then
+    Result := 'Microsoft Edge WebView2 is required. Check your internet connection and retry, or install the Evergreen Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ then retry setup.';
 end;

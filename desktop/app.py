@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import json
+import shutil
+import re
+from urllib.request import urlopen
+from urllib.error import HTTPError
 import os
 import sys
 import threading
@@ -54,6 +58,8 @@ class DesktopAPI:
         self._paths = paths()
         self._settings_path = app_data_dir() / "settings.json"
         self._lock = threading.Lock()
+        self._writes = threading.RLock()
+        self._cancel = threading.Event()
         self._busy = False
         self._launch_result = {"sync": False, "synced": 0, "error": None}
         self._metadata_job = {"running": False, "state": "idle", "completed": 0, "total": 0,
@@ -177,9 +183,11 @@ class DesktopAPI:
                                   "current_film": None, "enriched": 0, "warnings": 0, "error": None}
             return {"started": False, "missing": 0}
         with self._lock:
+            if self._metadata_job["running"]:
+                return {"started": False, "total": self._metadata_job["total"]}
             if self._busy:
                 raise RuntimeError("An import, RSS sync, or metadata lookup is already running.")
-            self._busy = True
+            self._cancel.clear()
             self._metadata_job = {"running": True, "state": "running", "phase": "validating", "completed": 0,
                                   "persisted": 0, "total": len(pending), "current_film": None,
                                   "archive_total": len(database.films), "initially_matched": matched_before,
@@ -198,9 +206,11 @@ class DesktopAPI:
             client.validate_api_key(api_key)
             self._metadata_job = {**self._metadata_job, "phase": "looking_up"}
             database = load_database(self._paths.library)
-            films_by_id = {film.film_id: film for film in database.films}
+
             batch_size = 25
             for start in range(0, len(pending), batch_size):
+                if self._cancel.is_set():
+                    return
                 batch = pending[start:start + batch_size]
                 def report_progress(completed, _batch_total, offset=start):
                     film = pending[offset + completed - 1]
@@ -209,23 +219,29 @@ class DesktopAPI:
                 result = enrich_films(batch, api_key, client, progress_callback=report_progress)
                 warnings += len(result.warnings)
                 enriched += result.enriched_count
-                for film in result.films:
-                    films_by_id[film.film_id] = film
-                database = Database(films=sorted(films_by_id.values(), key=lambda film: film.title.casefold()),
-                                    diary=database.diary)
-                save_database(database, self._paths.library)
-                self._paths.analytics.parent.mkdir(parents=True, exist_ok=True)
-                self._paths.analytics.write_text(
-                    json.dumps(calculate_analytics(database, date.today()), ensure_ascii=False, indent=2) + "\n",
-                    encoding="utf-8",
-                )
+                with self._writes:
+                    if self._cancel.is_set():
+                        return
+                    database = load_database(self._paths.library)
+                    updates = {film.film_id: film for film in result.films if film.tmdb_id}
+                    for current in database.films:
+                        update = updates.get(current.film_id)
+                        if update and not current.tmdb_id:
+                            for field in ("tmdb_id", "poster_path", "backdrop_path", "runtime",
+                                          "genres", "directors", "cast", "countries", "overview", "original_language"):
+                                setattr(current, field, getattr(update, field))
+                    save_database(database, self._paths.library)
+                    self._paths.analytics.write_text(
+                        json.dumps(calculate_analytics(database, date.today()), ensure_ascii=False),
+                        encoding="utf-8",
+                    )
                 job = {"running": True, "state": "running", "phase": "looking_up", "completed": min(start + len(batch), len(pending)),
                        "persisted": min(start + len(batch), len(pending)), "total": len(pending),
                        "archive_total": len(database.films), "initially_matched": matched_before,
                        "matched": sum(1 for film in database.films if film.tmdb_id),
                        "current_film": batch[-1].title, "enriched": enriched, "warnings": warnings, "error": None}
                 self._metadata_job = job
-            run_build("build", self._paths, env={})
+            self._build("build", env={})
             self._metadata_job = {**job, "running": False, "state": "complete", "enriched": enriched,
                                   "warnings": warnings, "error": None,
                                   "matched": sum(1 for film in database.films if film.tmdb_id)}
@@ -239,9 +255,47 @@ class DesktopAPI:
         except Exception as exc:
             self._metadata_job = {**job, "running": False, "state": "error",
                                   "error": f"{type(exc).__name__}: {exc}"}
-        finally:
-            with self._lock:
-                self._busy = False
+
+    def _build(self, mode, **kwargs):
+        with self._writes:
+            return run_build(mode, self._paths, **kwargs)
+
+    def check_updates(self):
+        endpoint = "https://api.github.com/repos/melvinvarghese/Letterboxd-Analytics/releases/latest"
+        try:
+            with urlopen(endpoint, timeout=10) as response:
+                tag = json.load(response)["tag_name"].lstrip("v")
+        except HTTPError as error:
+            if error.code == 404:
+                return "No public release found on GitHub."
+            raise
+        if not re.fullmatch(r"[0-9]+[.][0-9]+[.][0-9]+", tag):
+            return "Check GitHub for the latest release."
+        if tuple(map(int, tag.split("."))) > (1, 1, 0):
+            return f"Version {tag} is available on GitHub."
+        return "You're up to date."
+
+    def clear_archive(self):
+        if not webview.windows[0].create_confirmation_dialog(
+                "Delete local data?", "Permanently delete this app's library, backups, settings and saved TMDB key? Your original export ZIP stays on disk."):
+            return False
+        with self._lock, self._writes:
+            if self._busy:
+                raise RuntimeError("Wait for import or sync to finish.")
+            self._cancel.set()
+            import keyring
+            if keyring.get_password(APP_NAME, "tmdb_api_key") is not None:
+                keyring.delete_password(APP_NAME, "tmdb_api_key")
+            self._cancel.set()
+            root = self._settings_path.parent
+            for path in [self._paths.site, *root.glob("backup-before-*")]:
+                if path.is_dir() and path.resolve().parent == root.resolve():
+                    shutil.rmtree(path)
+            for path in (self._paths.library, self._paths.analytics, self._settings_path):
+                path.unlink(missing_ok=True)
+            save_database(Database(), self._paths.library)
+        webview.windows[0].destroy()
+        return True
 
     def choose_export(self) -> dict | None:
         window = webview.windows[0]
@@ -260,7 +314,7 @@ class DesktopAPI:
         try:
             # Keep importing a large history quick. Existing-film metadata runs in
             # resumable background batches after the archive has been saved.
-            result = run_build("import", self._paths, env={}, export_path=archive)
+            result = self._build("import", env={}, export_path=archive)
             return {"imported": result.imported_count, "films": len(result.database.films), "warnings": result.warnings}
         finally:
             with self._lock:
@@ -281,7 +335,7 @@ class DesktopAPI:
             self._busy = True
         try:
             for url in urls:
-                result = run_build("sync", self._paths, env={"LETTERBOXD_RSS_URL": url,
+                result = self._build("sync", env={"LETTERBOXD_RSS_URL": url,
                                     "TMDB_API_KEY": settings.get("tmdb_api_key", "")})
                 combined = result.database
                 synced_count += result.synced_count
@@ -354,7 +408,7 @@ class DesktopAPI:
         return {"opened": True}
 
     def show_dashboard(self) -> None:
-        run_build("build", self._paths, env={})
+        self._build("build", env={})
         self.start_dashboard_server()
         webview.windows[0].load_url(self.dashboard_url())
 
@@ -369,7 +423,7 @@ class DesktopAPI:
             self._launch_result = {"sync": True, "synced": 0, "error": f"{type(exc).__name__}: {exc}"}
             # Keep processing the archive already on disk when RSS is unavailable.
         try:
-            run_build("build", self._paths, env={})
+            self._build("build", env={})
             webview.windows[0].evaluate_js("window.loadArchive && window.loadArchive()")
             self._start_metadata_if_needed()
         except Exception as exc:
@@ -391,7 +445,7 @@ def main() -> None:
     # work area above the taskbar. Keep the restored size within a common
     # laptop work area too; the old 1440x900 client size overflowed 768p screens.
     window = webview.create_window(APP_NAME, str(resource_dir() / "desktop" / "setup.html"),
-                                   js_api=api, width=1200, height=660, min_size=(920, 600),
+                                   js_api=api, width=960, height=540, min_size=(640, 400),
                                    maximized=True, background_color="#0a0d0b")
 
     def on_loaded(*_args) -> None:

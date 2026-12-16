@@ -97,13 +97,15 @@ def merge_database(existing: Database, incoming: Database) -> Database:
         if item.release_year:
             identity = (" ".join(item.title.casefold().split()), item.release_year)
             by_title_year.setdefault(identity, []).append(item)
+    from collections import Counter
+    incoming_counts = Counter((" ".join(f.title.casefold().split()), f.release_year) for f in incoming.films)
     film_id_map: dict[str, str] = {}
     for item in incoming.films:
         short_link = urlparse(item.letterboxd_uri or "").hostname
         identity = (" ".join(item.title.casefold().split()), item.release_year)
         target_id = item.film_id
         candidates = by_title_year.get(identity, []) if item.release_year else []
-        if len(candidates) == 1 and candidates[0].film_id != item.film_id:
+        if incoming_counts[identity] == 1 and len(candidates) == 1 and candidates[0].film_id != item.film_id:
             existing_is_export = urlparse(candidates[0].letterboxd_uri or "").hostname
             incoming_is_export = short_link and short_link.casefold() == "boxd.it"
             incoming_is_rss = any(entry.film_id == item.film_id and entry.source == "letterboxd-rss"
