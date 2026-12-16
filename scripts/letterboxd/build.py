@@ -39,19 +39,22 @@ def _stage_site(paths: BuildPaths) -> None:
     source=paths.root/"assets"
     if source.is_dir(): shutil.copytree(source,paths.site/"assets")
     if (paths.root/"favicon.svg").is_file(): shutil.copy2(paths.root/"favicon.svg",paths.site/"favicon.svg")
-    shutil.copytree(paths.root/"data",paths.site/"data")
+    site_data=paths.site/"data"; site_data.mkdir(parents=True,exist_ok=True)
+    if paths.library.is_file(): shutil.copy2(paths.library,site_data/"library.json")
+    if paths.analytics.is_file(): shutil.copy2(paths.analytics,site_data/"analytics.json")
     public_docs=[name for name in ("SETUP.md","PRIVACY.md") if (paths.root/"docs"/name).is_file()]
     if public_docs:
         (paths.site/"docs").mkdir(parents=True,exist_ok=True)
         for name in public_docs: shutil.copy2(paths.root/"docs"/name,paths.site/"docs"/name)
 
-def run_build(mode: str,paths: BuildPaths|None=None,env: dict|None=None,tmdb_client=None,rss_client=None) -> BuildResult:
+def run_build(mode: str,paths: BuildPaths|None=None,env: dict|None=None,tmdb_client=None,rss_client=None,export_path: str|Path|None=None) -> BuildResult:
     if mode not in {"import","sync","build"}: raise ValueError("mode must be import, sync or build")
     paths=paths or BuildPaths.from_root(Path.cwd()); env=os.environ if env is None else env
     database=load_database(paths.library); warnings=[]; imported_count=synced_count=0
     if mode=="import":
-        if not paths.archive.is_file(): raise FileNotFoundError("Place your Letterboxd export at imports/letterboxd-export.zip before running import")
-        imported=parse_export_zip(str(paths.archive)); database=merge_database(database,Database(films=imported.films,diary=imported.diary))
+        archive=Path(export_path) if export_path is not None else paths.archive
+        if not archive.is_file(): raise FileNotFoundError("Select a Letterboxd export ZIP before running import")
+        imported=parse_export_zip(str(archive)); database=merge_database(database,Database(films=imported.films,diary=imported.diary))
         warnings.extend(imported.warnings); imported_count=len(imported.diary)
         enriched=enrich_films(database.films,env.get("TMDB_API_KEY",""),tmdb_client)
         database=Database(films=enriched.films,diary=database.diary); warnings.extend(enriched.warnings)

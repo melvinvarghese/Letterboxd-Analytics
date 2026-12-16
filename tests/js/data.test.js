@@ -8,6 +8,10 @@ test('groups multiple diary entries under one film without losing rewatch count'
 test('malformed or absent source data becomes a valid empty dashboard',()=>{
  const data=normalizeDashboard(null,null);assert.deepEqual(data.films,[]);assert.deepEqual(data.diary,[]);assert.equal(data.analytics.totals.films_watched,0);
 });
+test('keeps exported current ratings for watched films with no diary date',()=>{
+ const data=normalizeDashboard({films:[{film_id:'f1',title:'Arrival',user_rating:4.5}],diary:[]},null);
+ assert.equal(data.films[0].latestRating,4.5);assert.equal(data.films[0].watchedCount,0);
+});
 test('poster paths are converted only from safe TMDB-relative paths',()=>{
  assert.equal(filmPosterUrl('/abc.jpg'),'https://image.tmdb.org/t/p/w342/abc.jpg');assert.equal(filmPosterUrl('https://evil.example/image.jpg'),null);assert.equal(filmPosterUrl('//evil.example/image.jpg'),null);assert.equal(filmPosterUrl(null),null);
 });

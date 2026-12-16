@@ -4,5 +4,9 @@ __pycache__/
 venv/
 node_modules/
 _site/
+build/
+dist/
+*.spec
+work/
 .DS_Store
 Thumbs.db

@@ -28,73 +28,92 @@
         <a href="#cinematic-dna">Cinematic DNA</a>
         <a href="#library">Film library</a>
       </nav>
-      <div class="header-meta"><span class="live-dot"></span><span>PERSONAL ARCHIVE</span></div>
+      <div class="header-meta"><span class="live-dot"></span><span>PERSONAL ARCHIVE</span><button id="desktop-settings" type="button" hidden>Settings</button><button id="desktop-sync" type="button" hidden>Sync now</button></div>
     </div>
   </header>
   <main id="main">
     <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL CINEMA OBSERVATORY</p>
+        <p class="eyebrow"><span class="eyebrow-line"></span> Your film history</p>
         <h1 id="hero-title">A life in<br><em>films.</em></h1>
-        <p class="hero-lead">Every film leaves a trace. This is the story your watchlist, diary and ratings tell together.</p>
-        <div class="hero-note"><span class="hero-note-index">01</span><span>YOUR FILM HISTORY, SEEN FROM EVERY ANGLE</span></div>
+        <p class="hero-lead">Every film leaves a trace. See the directors, performers, places and eras that shape your film life.</p>
       </div>
       <aside class="featured-film" id="featured-film" aria-label="Most recently watched film">
         <div class="featured-poster" id="featured-poster">
           <div class="poster-placeholder"><span class="placeholder-mark">L/A</span><span>YOUR NEXT FRAME<br>STARTS HERE</span></div>
         </div>
         <div class="featured-caption">
-          <div><p class="eyebrow">LATEST ENTRY</p><h2 id="featured-title">Your story starts here</h2><p id="featured-meta">Import your Letterboxd diary to begin.</p></div>
+          <div><p class="eyebrow">Latest entry</p><h2><button class="featured-title-button" id="featured-title" type="button">Your story starts here</button></h2><p id="featured-meta">Import your Letterboxd diary to begin.</p></div>
           <span class="featured-arrow" aria-hidden="true">↗</span>
         </div>
       </aside>
       <div class="hero-stats" id="overview">
-        <article class="hero-stat"><span class="stat-label">FILMS WATCHED</span><strong id="stat-films">0</strong><span class="stat-foot">Unique titles</span></article>
-        <article class="hero-stat"><span class="stat-label">TIME AT THE MOVIES</span><strong id="stat-hours">0</strong><span class="stat-foot">Estimated from known runtimes</span></article>
-        <article class="hero-stat"><span class="stat-label">AVERAGE RATING</span><strong id="stat-rating">—</strong><span class="stat-foot">Out of five stars</span></article>
-        <article class="hero-stat"><span class="stat-label">DIARY ENTRIES</span><strong id="stat-entries">0</strong><span class="stat-foot">Including rewatches</span></article>
-        <article class="hero-stat"><span class="stat-label">VIEWING STREAK</span><strong id="stat-streak">0 days</strong><span class="stat-foot">Longest: <span id="stat-longest-streak">0 days</span></span></article>
+        <article class="hero-stat"><span class="stat-label">Films watched</span><strong id="stat-films">0</strong><span class="stat-foot">Unique titles</span></article>
+        <article class="hero-stat"><span class="stat-label">Time at the movies</span><strong id="stat-hours">0</strong><span class="stat-foot">Estimated from known runtimes</span></article>
+        <article class="hero-stat"><span class="stat-label">Average rating</span><strong id="stat-rating">—</strong><span class="stat-foot">Out of five stars</span></article>
+        <article class="hero-stat"><span class="stat-label">Diary entries</span><strong id="stat-entries">0</strong><span class="stat-foot">Including rewatches</span></article>
+        <article class="hero-stat"><span class="stat-label">Viewing streak</span><strong id="stat-streak">0 days</strong><span class="stat-foot">Longest: <span id="stat-longest-streak">0 days</span></span></article>
       </div>
     </section>
     <section class="section section-activity" aria-labelledby="activity-title">
       <div class="section-heading">
-        <div><p class="eyebrow">THE VIEWING RHYTHM <span class="section-index">/ 01</span></p><h2 id="activity-title">Your viewing, <em>frame by frame.</em></h2></div>
+        <div><p class="eyebrow">Viewing rhythm</p><h2 id="activity-title">Your viewing, <em>frame by frame.</em></h2></div>
         <p class="section-description">A timeline of the films you watched and the ratings you gave them.</p>
+      </div>
+      <div class="recent-section">
+        <div class="subsection-heading"><div><p class="eyebrow">Fresh from your diary</p><h3>Recently watched</h3></div><a class="text-link" href="#library">Open the full library</a></div>
+        <div class="recent-grid" id="recent-films"><p class="empty-inline">Your recent films will appear here.</p></div>
       </div>
       <div class="activity-grid">
         <article class="panel timeline-panel">
-          <div class="panel-heading"><div><span class="panel-kicker">WATCHING ACTIVITY</span><h3>Films over time</h3></div><span class="panel-unit">ENTRIES / MONTH</span></div>
+          <div class="panel-heading"><div><span class="panel-kicker">Watching activity</span><h3>Diary activity</h3></div><span class="panel-unit">Dated diary entries / month</span></div>
+          <p class="chart-note">Shows only films with a watch date in your diary. Titles in your watched list without dates can’t be placed on this timeline.</p>
           <div id="activity-chart" class="activity-chart"><p class="chart-empty">Your viewing timeline will appear here after your diary is imported.</p></div>
         </article>
         <article class="panel rating-panel">
-          <div class="panel-heading"><div><span class="panel-kicker">YOUR VERDICT</span><h3>Rating distribution</h3></div><span class="panel-unit">STARS / 5</span></div>
+          <div class="panel-heading"><div><span class="panel-kicker">Your verdict</span><h3>Rating distribution</h3></div><span class="panel-unit">Rated films · click a rating</span></div>
           <div id="rating-chart" class="rating-chart"><p class="chart-empty">Ratings will appear here when your diary includes them.</p></div>
         </article>
-      </div>
-      <div class="recent-section">
-        <div class="subsection-heading"><div><p class="eyebrow">FRESH FROM THE DIARY</p><h3>Recently watched</h3></div><a class="text-link" href="#library">Browse the library <span aria-hidden="true">↗</span></a></div>
-        <div class="recent-grid" id="recent-films"><p class="empty-inline">Your recent films will appear here.</p></div>
       </div>
     </section>
     <section class="section section-dna" id="cinematic-dna" aria-labelledby="dna-title">
       <div class="section-heading">
-        <div><p class="eyebrow">THE SHAPE OF YOUR TASTE <span class="section-index">/ 02</span></p><h2 id="dna-title">Your cinematic <em>DNA.</em></h2></div>
-        <p class="section-description">The genres, filmmakers and places that keep finding their way into your cinema.</p>
+        <div><p class="eyebrow">The shape of your taste</p><h2 id="dna-title">Your cinematic <em>DNA.</em></h2></div>
+        <p class="section-description">Discover the genres, directors, actors, countries, languages and release years that appear most in your collection.</p>
       </div>
+      <article class="taste-story" aria-labelledby="taste-story-title">
+        <div class="taste-story-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span> The patterns that stand out</p>
+          <h3 id="taste-story-title">Your film taste has a story.</h3>
+          <p id="taste-story-text">Add a TMDB key in Settings to discover the genres, filmmakers, performers, countries and languages in your archive.</p>
+        </div>
+        <div class="taste-tags" id="taste-tags" aria-label="Your standout film insights"></div>
+        <p class="taste-footnote" id="taste-coverage">Counts are unique films. Rewatches are shown in your diary activity.</p>
+      </article>
       <div class="dna-grid">
-        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">REPEATED THEMES</span><h3>Favourite genres</h3></div><span class="panel-unit">TOP 6</span></div><div class="breakdown-list" id="genre-breakdown"><p class="chart-empty">Genre patterns will appear as your library grows.</p></div></article>
-        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">BEHIND THE CAMERA</span><h3>Directors you return to</h3></div><span class="panel-unit">TOP 6</span></div><div class="breakdown-list" id="director-breakdown"><p class="chart-empty">Your most-watched directors will appear here.</p></div></article>
-        <article class="panel dna-panel dna-panel-wide"><div class="panel-heading"><div><span class="panel-kicker">A WORLD OF STORIES</span><h3>Where your films come from</h3></div><span class="panel-unit">COUNTRIES</span></div><div class="breakdown-list breakdown-columns" id="country-breakdown"><p class="chart-empty">Production countries will appear here.</p></div></article>
-        <article class="panel dna-panel dna-panel-wide"><div class="panel-heading"><div><span class="panel-kicker">TIME CAPSULE</span><h3>The decades you explore</h3></div><span class="panel-unit">RELEASE DECADE</span></div><div class="decade-list" id="decade-breakdown"><p class="chart-empty">Release-decade patterns will appear here.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">Genres</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="genre-breakdown" aria-controls="genre-breakdown" aria-expanded="false">Most watched</button></h3></div><span class="panel-unit">Films</span></div><div class="breakdown-list" id="genre-breakdown"><p class="chart-empty">Genre patterns will appear after TMDB details are loaded.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">Behind the camera</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="director-breakdown" aria-controls="director-breakdown" aria-expanded="false">Directors in your collection</button></h3></div><span class="panel-unit">Films</span></div><div class="breakdown-list" id="director-breakdown"><p class="chart-empty">Your most-seen directors will appear here.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">Familiar faces</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="actor-breakdown" aria-controls="actor-breakdown" aria-expanded="false">Actors you watch most</button></h3></div><span class="panel-unit">Films</span></div><div class="breakdown-list" id="actor-breakdown"><p class="chart-empty">Your most-seen actors will appear here.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">Countries explored</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="country-breakdown" aria-controls="country-breakdown" aria-expanded="false">Where your films come from</button></h3></div><span class="panel-unit" id="country-count">countries</span></div><div class="breakdown-list" id="country-breakdown"><p class="chart-empty">Production countries will appear here.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">Original voices</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="language-breakdown" aria-controls="language-breakdown" aria-expanded="false">Languages in your films</button></h3></div><span class="panel-unit" id="language-count">languages</span></div><div class="breakdown-list" id="language-breakdown"><p class="chart-empty">Original languages will appear here.</p></div></article>
+        <article class="panel dna-panel"><div class="panel-heading"><div><span class="panel-kicker">Release years</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="release-year-breakdown" aria-controls="release-year-breakdown" aria-expanded="false">When your films were made</button></h3></div><span class="panel-unit">Films</span></div><div class="breakdown-list" id="release-year-breakdown"><p class="chart-empty">Release-year patterns will appear here.</p></div></article>
+        <article class="panel dna-panel dna-panel-wide"><div class="panel-heading"><div><span class="panel-kicker">Across the decades</span><h3><button class="panel-title-toggle" type="button" data-breakdown-toggle="decade-breakdown" aria-controls="decade-breakdown" aria-expanded="false">Your favorite film decades</button></h3></div><span class="panel-unit">Films</span></div><div class="decade-list" id="decade-breakdown"><p class="chart-empty">Release-decade patterns will appear here.</p></div></article>
       </div>
+      <dialog class="taste-film-dialog" id="taste-film-dialog" aria-labelledby="taste-results-title">
+      <article class="panel taste-results" id="taste-results" aria-live="polite">
+        <div class="panel-heading"><div><span class="panel-kicker">YOUR MATCHING FILMS</span><h3 id="taste-results-title">Films in this category</h3></div><div class="taste-results-actions"><button class="text-button" id="taste-results-back" type="button">← Back</button><button class="text-button" id="taste-results-close" type="button">Close</button></div></div>
+        <div class="film-grid taste-results-grid" id="taste-results-grid"></div>
+        <div class="library-more-row"><button class="library-more" id="taste-load-more" type="button" hidden>Show more films</button><span id="taste-shown-count" aria-live="polite"></span></div>
+      </article>
+      </dialog>
     </section>
     <section class="section section-library" id="library" aria-labelledby="library-title">
       <div class="section-heading library-heading">
-        <div><p class="eyebrow">THE COMPLETE COLLECTION <span class="section-index">/ 03</span></p><h2 id="library-title">The film <em>library.</em></h2></div>
+        <div><p class="eyebrow">The complete collection</p><h2 id="library-title">The film <em>library.</em></h2></div>
         <p class="section-description"><span id="library-count">0 films</span> in your personal archive. Search, sort and revisit any frame.</p>
       </div>
       <div class="library-toolbar">
-        <label class="search-field"><span class="sr-only">Search films, directors and genres</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="film-search" type="search" placeholder="Search films, directors, genres…" autocomplete="off"></label>
+        <label class="search-field"><span class="sr-only">Search titles, cast, crew, countries and genres</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg><input id="film-search" type="search" placeholder="Search films, people, countries, genres…" autocomplete="off"></label>
         <label class="select-field"><span class="sr-only">Filter by genre</span><select id="genre-filter"><option value="">All genres</option></select></label>
         <label class="select-field"><span class="sr-only">Filter by decade</span><select id="decade-filter"><option value="">All decades</option></select></label>
         <label class="select-field"><span class="sr-only">Filter by rating</span><select id="rating-filter"><option value="">Any rating</option><option value="4.5">4.5 stars and up</option><option value="4">4 stars and up</option><option value="3">3 stars and up</option><option value="2">2 stars and up</option></select></label>
@@ -102,19 +121,35 @@
       </div>
       <p class="library-result" id="library-result" aria-live="polite">Showing 0 films</p>
       <div class="film-grid" id="film-grid"><div class="empty-library"><span class="empty-library-mark">L/A</span><h3>Your library is waiting.</h3><p>Import your Letterboxd export to see every film, rating and diary entry gathered in one place.</p></div></div>
+      <div class="library-more-row"><button class="library-more" id="library-load-more" type="button" hidden>Show more films</button><span id="library-shown-count" aria-live="polite"></span></div>
       <div class="empty-state" id="empty-state" hidden>
         <span class="empty-state-mark">01 / START HERE</span><h3>Bring your film history into focus.</h3>
-        <p>Upload your Letterboxd export ZIP to <code>imports/letterboxd-export.zip</code>, add your TMDB API key and RSS feed as GitHub Actions secrets, then run the initial import workflow.</p>
-        <p class="privacy-note">Privacy note: this free GitHub Pages setup uses a public repository. Committed diary data and Git history can be viewed by anyone.</p>
-        <a class="text-link" href="docs/SETUP.md" target="_blank" rel="noopener noreferrer">Read the setup guide <span aria-hidden="true">↗</span></a>
+        <p>Import your Letterboxd export with the desktop app to create a private local archive. New diary entries sync when you open the app.</p>
+        <p class="privacy-note">Your diary and settings stay on this computer. Poster images are loaded from TMDB.</p>
       </div>
     </section>
   </main>
+  <dialog class="film-detail-dialog" id="film-detail-dialog" aria-labelledby="film-detail-title">
+    <article class="film-detail-modal">
+      <button class="film-detail-close" id="film-detail-close" type="button" aria-label="Close film details">×</button>
+      <div id="film-detail-content"></div>
+    </article>
+  </dialog>
+  <dialog class="breakdown-dialog" id="breakdown-dialog" aria-labelledby="breakdown-dialog-title">
+    <section class="breakdown-modal">
+      <header class="breakdown-modal-header">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span><span id="breakdown-dialog-kicker">CINEMATIC DNA</span></p><h2 id="breakdown-dialog-title">Explore your collection</h2><p class="breakdown-dialog-summary" id="breakdown-dialog-summary"></p></div>
+        <button class="breakdown-dialog-close" id="breakdown-dialog-close" type="button" aria-label="Close ranking">×</button>
+      </header>
+      <label class="breakdown-search"><span aria-hidden="true">⌕</span><input id="breakdown-search" type="search" placeholder="Find in this list" autocomplete="off"><kbd>Esc</kbd></label>
+      <div class="breakdown-dialog-list" id="breakdown-dialog-list"></div>
+    </section>
+  </dialog>
   <footer class="site-footer">
     <div class="footer-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>LETTERBOXD <b>ANALYTICS</b></span></div>
     <p>A personal cinema observatory. Built for your own film history.</p>
-    <p class="footer-privacy">Your dashboard is public when deployed through free GitHub Pages from a public repository.</p>
-    <a href="#top" class="back-top">BACK TO TOP ↑</a>
+    <p class="footer-privacy" id="footer-privacy">Your dashboard is public when deployed through free GitHub Pages from a public repository.</p>
+    <a href="#top" class="back-top">Back to top</a>
   </footer>
   <div class="load-status" id="load-status" role="status" aria-live="polite">Loading your cinema archive…</div>
 </body>

@@ -2,6 +2,12 @@
 
 **A personal cinema observatory.** Turn your Letterboxd diary into a beautiful, interactive film-history dashboard.
 
+## Desktop app (Windows)
+
+The Windows desktop version imports your full watched-film list and current ratings alongside dated diary entries. Add a TMDB credential to explore your most-watched genres, directors, actors, countries, original languages and release years. It keeps your archive and settings on your computer. Open the app to check your configured Letterboxd RSS feeds, or press **Sync now** from the dashboard. RSS syncing does not run while the app is closed. Poster and film metadata lookups go to TMDB when you provide an API key.
+
+The Windows release includes both a per-user installer and a portable ZIP. Users do not need Python, Ruby, Node.js or other programming tools. The installer adds a Start menu shortcut, offers an optional desktop shortcut, and checks for Microsoft WebView2, installing it if needed. It does not require administrator access. Uninstalling the app leaves the local archive and saved TMDB credential in place. The portable ZIP remains available for users who prefer not to install the app. The project maintainer needs Python 3.12 and Inno Setup 6 on Windows and runs `desktop/build-release.ps1`. User data is stored under `%LOCALAPPDATA%\LetterboxdAnalytics`. Read [the desktop guide](docs/DESKTOP.md) for setup, privacy and recovery details.
+
 Letterboxd Analytics is a free, self-hosted GitHub template. Each person runs their own copy using GitHub Actions and GitHub Pages. There is no central account, hosted database, Vercel project or Supabase backend.
 
 ## What it includes
@@ -36,7 +42,7 @@ After the initial import, you do not need to upload the ZIP again. The daily wor
 
 ## Project status
 
-The initial implementation has been merged into `main`. The project is still in its validation stage: complete a synthetic-data end-to-end test and review the privacy guide before using a real Letterboxd export.
+The web dashboard and local Windows desktop app share the same importer, RSS sync, archive and analytics pipeline. Desktop RSS syncing runs at app launch and on request, not while closed. Automated tests cover the synthetic-data import, sync and site-build pipeline; before using a real Letterboxd export, read the privacy guides and keep a backup of the local archive.
 
 ## Credits and trademarks
 

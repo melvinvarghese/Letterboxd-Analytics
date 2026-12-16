@@ -48,12 +48,16 @@ class Film:
     cast: list[str] = field(default_factory=list)
     countries: list[str] = field(default_factory=list)
     overview: str | None = None
+    user_rating: float | None = None
+    original_language: str | None = None
 
     def __post_init__(self) -> None:
         if not self.film_id.strip() or not self.title.strip():
             raise ValueError("Film film_id and title are required")
         if self.release_year is not None and not 1870 <= int(self.release_year) <= 2200:
             raise ValueError("release_year is outside the supported range")
+        if self.user_rating is not None and not 0 <= float(self.user_rating) <= 5:
+            raise ValueError("user_rating must be between 0 and 5")
 
 
 @dataclass

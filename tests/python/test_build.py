@@ -31,8 +31,37 @@ class BuildTests(unittest.TestCase):
     def test_build_mode_rebuilds_analytics_without_network(self):
         run_build('import',self.paths,env={}); result=run_build('build',self.paths,env={})
         self.assertEqual(result.analytics['totals']['films_watched'],1)
+    def test_synthetic_archive_runs_import_sync_and_build_end_to_end(self):
+        imported=run_build('import',self.paths,env={},tmdb_client=FakeTMDB())
+        self.assertEqual(imported.imported_count,1)
+        self.assertEqual(imported.database.diary[0].film_id,'old-film')
+
+        synced=run_build('sync',self.paths,env={'LETTERBOXD_RSS_URL':'https://letterboxd.com/user/rss/'},rss_client=FakeRSS())
+        self.assertEqual(synced.synced_count,1)
+        self.assertEqual({entry.film_id for entry in synced.database.diary},{'old-film','new-film'})
+
+        rebuilt=run_build('build',self.paths,env={})
+        self.assertEqual(len(rebuilt.database.diary),2)
+        self.assertEqual(rebuilt.analytics['totals']['films_watched'],2)
+        self.assertTrue((self.root/'_site'/'index.html').is_file())
+        self.assertTrue((self.root/'_site'/'data'/'library.json').is_file())
+        self.assertTrue((self.root/'_site'/'data'/'analytics.json').is_file())
+        self.assertFalse(any(path.name=='letterboxd-export.zip' for path in (self.root/'_site').rglob('*')))
     def test_secrets_are_not_written_to_generated_site(self):
         run_build('import',self.paths,env={'TMDB_API_KEY':'never-publish-this'},tmdb_client=FakeTMDB())
         for file in (self.root/'_site').rglob('*'):
             if file.is_file(): self.assertNotIn('never-publish-this',file.read_text(errors='ignore'))
+    def test_import_accepts_user_selected_zip_without_staging_it_as_public_data(self):
+        external=self.root/'user-selected-export.zip'
+        with zipfile.ZipFile(external,'w') as z:
+            z.writestr('diary.csv','Date,Name,Year,Letterboxd URI\n2026-03-01,Private Film,2021,https://letterboxd.com/film/private-film/\n')
+        result=run_build('import',self.paths,env={},tmdb_client=FakeTMDB(),export_path=external)
+        self.assertEqual(result.imported_count,1)
+        self.assertFalse((self.root/'_site'/'imports').exists())
+    def test_desktop_external_data_paths_build_without_repository_data_folder(self):
+        external=self.root/'local-app-data'; external.mkdir()
+        paths=BuildPaths(self.root,external/'archive.zip',external/'library.json',external/'analytics.json',external/'site')
+        run_build('import',paths,env={},tmdb_client=FakeTMDB(),export_path=self.root/'imports'/'letterboxd-export.zip')
+        self.assertTrue((external/'site'/'data'/'library.json').is_file())
+        self.assertTrue((external/'site'/'data'/'analytics.json').is_file())
 if __name__=='__main__': unittest.main()

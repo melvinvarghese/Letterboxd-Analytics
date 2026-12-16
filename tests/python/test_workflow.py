@@ -1,9 +1,11 @@
-import subprocess,unittest
+import shutil,subprocess,unittest
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2]
 WORKFLOW=ROOT/'.github'/'workflows'/'build-deploy.yml'
 class WorkflowTests(unittest.TestCase):
     def test_workflow_is_valid_yaml(self):
+        if shutil.which('ruby') is None:
+            self.skipTest('Ruby is not installed; workflow YAML parsing requires Ruby')
         result=subprocess.run(['ruby','-e','require "yaml"; YAML.load_file(ARGV.fetch(0))',str(WORKFLOW)],capture_output=True,text=True)
         self.assertEqual(result.returncode,0,result.stderr)
     def test_workflow_supports_manual_and_daily_runs(self):

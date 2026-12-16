@@ -12,7 +12,8 @@ export function filterFilms(films, filters = {}) {
       const year = Number(film.release_year);
       if (!Number.isFinite(year) || `${Math.floor(year / 10) * 10}s`.toLowerCase() !== decade) return false;
     }
-    if (minRating !== null && (!Number.isFinite(Number(film.latestRating)) || Number(film.latestRating) < minRating)) return false;
+    const rating = film.latestRating ?? film.user_rating;
+    if (minRating !== null && (!Number.isFinite(Number(rating)) || Number(rating) < minRating)) return false;
     return true;
   });
 }

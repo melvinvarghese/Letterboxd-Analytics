@@ -1,5 +1,16 @@
 export function prepareActivityChart(rows) {
-  const clean=(Array.isArray(rows)?rows:[]).filter(row=>/^\d{4}-\d{2}$/.test(String(row?.month||''))&&Number.isFinite(Number(row.count))&&Number(row.count)>=0).map(row=>({month:String(row.month),count:Number(row.count)})).sort((a,b)=>a.month.localeCompare(b.month));
+  const source=(Array.isArray(rows)?rows:[]).filter(row=>/^\d{4}-\d{2}$/.test(String(row?.month||''))&&Number.isFinite(Number(row.count))&&Number(row.count)>=0).map(row=>({month:String(row.month),count:Number(row.count)})).sort((a,b)=>a.month.localeCompare(b.month));
+  const clean=[];
+  if(source.length){
+    const counts=new Map(source.map(row=>[row.month,row.count]));
+    let [year,month]=source[0].month.split('-').map(Number);
+    const [lastYear,lastMonth]=source.at(-1).month.split('-').map(Number);
+    while(year<lastYear||(year===lastYear&&month<=lastMonth)){
+      const key=`${year}-${String(month).padStart(2,'0')}`;
+      clean.push({month:key,count:counts.get(key)||0});
+      if(++month===13){month=1;year++;}
+    }
+  }
   return {labels:clean.map(row=>row.month),values:clean.map(row=>row.count),max:Math.max(0,...clean.map(row=>row.count))};
 }
 export function prepareRatingChart(rows) {
@@ -30,18 +41,37 @@ export function renderActivityChart(container,rows) {
   const line=points.map((point,index)=>`${index?'L':'M'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
   const area=`${line} L ${points.at(-1).x.toFixed(1)} 164 L ${points[0].x.toFixed(1)} 164 Z`;
   const labels=activityAxisLabels(chart.labels).map(label=>`<span>${label}</span>`).join('');
-  container.innerHTML=`<svg class="activity-svg" viewBox="0 0 720 180" role="img" aria-label="Monthly films watched: ${chart.labels.map((label,i)=>`${label}: ${chart.values[i]}`).join(', ')}" preserveAspectRatio="none"><path class="chart-area" d="${area}"></path><path class="chart-line" d="${line}"></path>${points.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="3.5"></circle>`).join('')}</svg><div class="chart-axis">${labels}</div>`;
+  container.innerHTML=`<svg class="activity-svg" viewBox="0 0 720 180" role="img" aria-label="Diary entries per month: ${chart.labels.map((label,i)=>`${label}: ${chart.values[i]}`).join(', ')}" preserveAspectRatio="none"><path class="chart-area" d="${area}"></path><path class="chart-line" d="${line}"></path>${points.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="3.5"></circle>`).join('')}</svg><div class="chart-axis">${labels}</div>`;
 }
-export function renderRatingChart(container,rows) {
+export function renderRatingChart(container,rows,onSelect=null) {
   if(!container)return; const chart=prepareRatingChart(rows);
   if(!chart.length){container.innerHTML='<p class="chart-empty">Ratings will appear here when your diary includes them.</p>';return;}
   const max=Math.max(...chart.map(row=>row.count));
-  container.innerHTML=chart.map(row=>`<div class="rating-row"><span>${row.rating.toFixed(1)}</span><span class="rating-track"><span style="width:${barPercent(row.count,max)}%"></span></span><strong>${row.count}</strong></div>`).join('');
+  container.replaceChildren();
+  chart.forEach(row=>{
+    const item=document.createElement(onSelect?'button':'div');item.className='rating-row';
+    if(onSelect){item.type='button';item.setAttribute('aria-label',`Show ${row.count.toLocaleString()} films rated ${row.rating.toFixed(1)} stars`);item.addEventListener('click',()=>onSelect(row));}
+    const label=document.createElement('span');label.textContent=row.rating.toFixed(1);
+    const track=document.createElement('span');track.className='rating-track';const fill=document.createElement('span');fill.style.width=`${barPercent(row.count,max)}%`;track.append(fill);
+    const count=document.createElement('strong');count.textContent=row.count.toLocaleString();item.append(label,track,count);container.append(item);
+  });
 }
-export function renderBreakdown(container,rows,limit=6) {
+export function renderBreakdown(container,rows,limit=6,onSelect=null,displayName=value=>value) {
   if(!container)return; const data=(Array.isArray(rows)?rows:[]).filter(row=>row&&row.name&&Number(row.count)>0).slice(0,limit);
   if(!data.length){container.innerHTML='<p class="chart-empty">More viewing history is needed to show this breakdown.</p>';return;}
   const max=Math.max(...data.map(row=>Number(row.count)));
-  container.innerHTML=data.map(row=>`<div class="breakdown-row"><div><span>${escapeText(row.name)}</span><strong>${Number(row.count)}</strong></div><span class="breakdown-track"><span style="width:${barPercent(row.count,max)}%"></span></span></div>`).join('');
+  container.replaceChildren();
+  data.forEach(row=>{
+    const item=document.createElement(onSelect?'button':'div');item.className='breakdown-row';
+    const label=displayName(row.name);
+    if(onSelect){item.type='button';item.setAttribute('aria-label',`Show ${Number(row.count).toLocaleString()} films for ${label}`);item.addEventListener('click',()=>onSelect(row));}
+    const heading=document.createElement('span');heading.className='breakdown-row-heading';
+    const name=document.createElement('span');name.textContent=label;
+    const count=document.createElement('strong');count.textContent=`${Number(row.count).toLocaleString()} films`;
+    heading.append(name,count);
+    const track=document.createElement('span');track.className='breakdown-track';
+    const fill=document.createElement('span');fill.style.width=`${barPercent(row.count,max)}%`;track.append(fill);
+    item.append(heading,track);container.append(item);
+  });
 }
 function escapeText(value){return String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);}

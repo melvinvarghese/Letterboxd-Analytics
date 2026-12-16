@@ -1,8 +1,9 @@
 const EMPTY_ANALYTICS = {
   generated_at: null,
   totals: { films_watched: 0, diary_entries: 0, hours_watched: 0, average_rating: null, current_streak_days: 0, longest_streak_days: 0 },
+  metadata_coverage: { total_films: 0, with_genres: 0, with_directors: 0, with_actors: 0, with_countries: 0, with_languages: 0, with_tmdb: 0 },
   rating_distribution: [], activity_by_month: [], activity_by_year: [],
-  genres: [], directors: [], countries: [], decades: [], top_films: []
+  genres: [], directors: [], actors: [], countries: [], languages: [], release_years: [], decades: [], top_films: []
 };
 
 export function normalizeDashboard(library, analytics) {
@@ -21,7 +22,7 @@ export function normalizeDashboard(library, analytics) {
   const films = [...filmsById.values()].map(film => {
     const diaryEntries = (entriesByFilm.get(film.film_id) || []).slice().sort((a, b) => String(a.watched_date || '').localeCompare(String(b.watched_date || '')));
     const rated = diaryEntries.filter(entry => Number.isFinite(Number(entry.rating)) && entry.rating !== null);
-    return { ...film, watchedCount: diaryEntries.length, lastWatched: diaryEntries.at(-1)?.watched_date || null, latestRating: rated.at(-1)?.rating ?? null, diaryEntries };
+    return { ...film, watchedCount: diaryEntries.length, lastWatched: diaryEntries.at(-1)?.watched_date || null, latestRating: film.user_rating ?? rated.at(-1)?.rating ?? null, diaryEntries };
   });
   const suppliedAnalytics = analytics && typeof analytics === 'object' ? analytics : {};
   const totals = { ...EMPTY_ANALYTICS.totals, ...(suppliedAnalytics.totals || {}) };
