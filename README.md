@@ -47,3 +47,5 @@ The web dashboard and local Windows desktop app share the same importer, RSS syn
 ## Credits and trademarks
 
 This is an independent community project and is not affiliated with, endorsed by or sponsored by Letterboxd or TMDB. Letterboxd is a trademark of its respective owner. TMDB data and artwork are subject to [TMDB's terms](https://www.themoviedb.org/documentation/api/terms-of-use).
+
+<a href='https://ko-fi.com/J3J3489LP' target='_blank'><img height='36' style='border:0px;height:36px;' src='https://storage.ko-fi.com/cdn/kofi5.png?v=6' border='0' alt='Buy Me a Coffee at ko-fi.com' /></a>
