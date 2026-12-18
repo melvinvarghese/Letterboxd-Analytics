@@ -42,6 +42,23 @@ export function renderActivityChart(container,rows) {
   const area=`${line} L ${points.at(-1).x.toFixed(1)} 164 L ${points[0].x.toFixed(1)} 164 Z`;
   const labels=activityAxisLabels(chart.labels).map(label=>`<span>${label}</span>`).join('');
   container.innerHTML=`<svg class="activity-svg" viewBox="0 0 720 180" role="img" aria-label="Diary entries per month: ${chart.labels.map((label,i)=>`${label}: ${chart.values[i]}`).join(', ')}" preserveAspectRatio="none"><path class="chart-area" d="${area}"></path><path class="chart-line" d="${line}"></path>${points.map(point=>`<circle cx="${point.x}" cy="${point.y}" r="3.5"></circle>`).join('')}</svg><div class="chart-axis">${labels}</div>`;
+
+  const details=document.createElement('details');
+  details.className='month-counts';
+  const summary=document.createElement('summary');
+  summary.textContent='View monthly counts';
+  const table=document.createElement('table');
+  const header=table.createTHead().insertRow();
+  for(const label of ['Month','Diary entries']){
+    const th=document.createElement('th');th.scope='col';th.textContent=label;header.append(th);
+  }
+  const body=table.createTBody();
+  chart.labels.forEach((label,index)=>{
+    const row=body.insertRow();row.insertCell().textContent=label;
+    row.insertCell().textContent=chart.values[index].toLocaleString();
+  });
+  details.append(summary,table);
+  container.append(details);
 }
 export function renderRatingChart(container,rows,onSelect=null) {
   if(!container)return; const chart=prepareRatingChart(rows);
@@ -56,9 +73,9 @@ export function renderRatingChart(container,rows,onSelect=null) {
     const count=document.createElement('strong');count.textContent=row.count.toLocaleString();item.append(label,track,count);container.append(item);
   });
 }
-export function renderBreakdown(container,rows,limit=6,onSelect=null,displayName=value=>value) {
+export function renderBreakdown(container,rows,limit=6,onSelect=null,displayName=value=>value,emptyMessage='More viewing history is needed to show this breakdown.') {
   if(!container)return; const data=(Array.isArray(rows)?rows:[]).filter(row=>row&&row.name&&Number(row.count)>0).slice(0,limit);
-  if(!data.length){container.innerHTML='<p class="chart-empty">More viewing history is needed to show this breakdown.</p>';return;}
+  if(!data.length){const empty=document.createElement('p');empty.className='chart-empty';empty.textContent=emptyMessage;container.replaceChildren(empty);return;}
   const max=Math.max(...data.map(row=>Number(row.count)));
   container.replaceChildren();
   data.forEach(row=>{

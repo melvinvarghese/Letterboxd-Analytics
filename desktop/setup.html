@@ -33,10 +33,30 @@
     .preferences img {display:block;width:100px;margin:18px 0 8px}
     .setup-card,.setup-shell>* {min-width:0;overflow-wrap:anywhere}
     @media(max-height:600px){.setup-intro{position:static}}
+    .setup-shell{row-gap:24px}
+    .setup-shell > .back-button{grid-column:1/-1;justify-self:start;min-height:44px;padding:8px 14px;border:1px solid #455349;border-radius:6px;background:#141e17;color:#eef3ee;font-size:14px}
+    .setup-shell > .back-button:hover{background:#253329}
+    .setup-shell > .back-button[hidden]{display:none}
+    body.has-archive .setup-shell{display:block;max-width:760px}
+    body.has-archive .setup-intro{display:none}
+    body.has-archive .setup-card{margin-top:14px}
+    #save-feeds{justify-self:start}
+    #rss-status:empty,#import-status:empty{display:none}
+    #rss-status{margin:0;font-size:13px}
+    #rss-urls[aria-invalid=true]{border-color:#ff9d91}
+    .setup label,.setup input,.setup textarea,.setup .button{font-size:13px}
+    .field-help,.setup-status{font-size:12px}
+    .setup input::placeholder,.setup textarea::placeholder{color:#a4afa5}
+    @media(max-width:940px){.setup-intro{display:none}}
+    #back-error{grid-column:1/-1;margin:8px 0;color:#ffafa2;font-size:13px}
+    #back-error[data-state=pending]{color:#aebfb3}
+    #back-error:empty{display:none}
   </style>
 </head>
 <body>
   <main class="setup-shell setup">
+    <button class="back-button" id="back-button" type="button" hidden>← Back to dashboard</button>
+    <p id="back-error" role="alert"></p>
     <section class="setup-intro" aria-labelledby="setup-title">
       <div class="setup-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span>LETTERBOXD <b>ANALYTICS</b></span></div>
       <p class="eyebrow"><span class="eyebrow-line"></span> YOUR FILM HISTORY, AT A GLANCE</p>
@@ -57,14 +77,17 @@
         <summary class="step-label" id="archive-step-title"><span class="step-number">1</span><span id="archive-step-label">Choose your Letterboxd export ZIP</span></summary>
         <p class="step-copy">Already have your export? Choose its ZIP. Need one? Open Letterboxd’s export page, download it, then come back here.</p>
         <div class="archive-actions"><button class="button button-primary" type="button" id="import-button">Choose export ZIP</button><button class="button button-secondary" type="button" id="download-export">Get export ZIP from Letterboxd ↗</button></div>
+        <p class="setup-status" id="import-status" role="status"></p>
         <p class="file-name" id="file-name" aria-live="polite"></p>
       </details>
-      <p class="optional-heading">Diary sync and film details (optional)</p>
+      <h3 class="optional-heading">Diary sync</h3>
       <div class="setup-fields">
         <label for="rss-urls">Letterboxd RSS feed <span>(for new diary entries)</span>
           <textarea id="rss-urls" placeholder="https://letterboxd.com/your-username/rss/" spellcheck="false"></textarea>
         </label>
         <p class="field-help">Paste your public profile’s RSS address. You can find it on your Letterboxd profile. The app checks it when you open the dashboard. One feed per line.</p>
+      <button class="button button-secondary" type="button" id="save-feeds">Save RSS feeds</button>
+        <p id="rss-status" role="status"></p>
       <div class="tmdb-box" aria-labelledby="tmdb-title">
           <p class="tmdb-box-title" id="tmdb-title">TMDB posters and film details <span>(optional)</span></p>
           <label for="tmdb-key">TMDB API key or Read Access Token
@@ -73,12 +96,12 @@
           <p class="field-help tmdb-help">Saved securely on this PC. It won’t be included in your diary export.</p>
           <p class="field-help tmdb-help">Use either credential from your <a class="tmdb-link" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener noreferrer">TMDB API settings</a>.</p>
           <div class="tmdb-actions"><button class="button button-secondary" type="button" id="load-posters" disabled>Check remaining films</button></div>
+      <p class="setup-status" id="setup-status" role="status" aria-live="polite"></p>
+      <div class="progress-track" id="metadata-progress" role="progressbar" aria-label="TMDB poster and detail lookup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>
           <p class="field-help tmdb-help">Saved films are skipped. New, unmatched films are checked first by recent watch date, and completed results are saved as you go.</p>
         </div>
       </div>
-      <p class="setup-status" id="setup-status" role="status" aria-live="polite"></p>
-      <div class="progress-track" id="metadata-progress" role="progressbar" aria-label="TMDB poster and detail lookup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><span></span></div>
-      <div class="back-row"><p id="archive-status">No archive imported yet.</p><button class="back-button" id="back-button" type="button" hidden>← Back to dashboard</button></div>
+      <div class="back-row"><p id="archive-status">No archive imported yet.</p></div>
       <section class="support-card" aria-label="Support Letterboxd Analytics"><div class="support-copy"><p class="support-kicker">MADE WITH CARE FOR FILM LOVERS</p><h3 class="support-title">Enjoying the app?</h3><p>Ko-fi support is optional and helps keep this project growing.</p></div><a class="support-link" href="https://ko-fi.com/J3J3489LP" target="_blank" rel="noopener noreferrer">Visit Ko-fi ↗</a></section>
       <section class="preferences" aria-label="About and privacy">
         <strong>Letterboxd Analytics 1.1.0</strong>
@@ -130,16 +153,99 @@
       if(job.state==='complete')showStatus(`Finished · ${Number(job.enriched).toLocaleString()} films matched${job.warnings?` · ${Number(job.warnings).toLocaleString()} could not be matched`:''}.`,'success');
       else if(job.state==='error')showStatus(job.error||'TMDB lookup failed. Check your saved credential and try again.','error');
     }
-    let archiveReady=false;
-    async function loadSettings(){try{const [s,info,job]=await Promise.all([window.pywebview.api.settings(),window.pywebview.api.status(),window.pywebview.api.metadata_status()]);archiveReady=Boolean(info.has_archive);document.body.classList.toggle('has-archive',archiveReady);$('step-tag').hidden=archiveReady;$('tmdb-key').value=s.tmdb_api_key||'';$('rss-urls').value=(s.rss_urls||[]).join('\n');loadPosters.disabled=!s.tmdb_api_key||!archiveReady||job.running;if(info.has_archive){$('card-title').textContent='Your archive settings';$('card-description').textContent='Update your diary feed, TMDB key or film collection.';$('archive-status').textContent=`Archive ready · ${Number(info.diary_entries||0).toLocaleString()} diary entries · ${Number(info.films||0).toLocaleString()} films · ${Number(info.tmdb_matched||0).toLocaleString()} with TMDB details`;$('back-button').hidden=false;button.textContent='Add another export ZIP';$('archive-step').open=false;$('archive-step-label').textContent='Add more films from another export';$('archive-step-title').querySelector('.step-number').hidden=true;}else{$('archive-status').textContent='No archive imported yet.';$('archive-step').open=true;}showJob(job);if(job.running)pollTimer=setInterval(pollMetadata,1000);}catch(err){showStatus(err.message||String(err),'error');}}
-    $('back-button').addEventListener('click',()=>window.pywebview.api.show_dashboard());
+    function renderSettingsLayout(hasArchive){
+      document.body.classList.toggle('has-archive',hasArchive);
+      $('step-tag').hidden=hasArchive;
+      $('back-button').hidden=!hasArchive;
+      $('card-title').textContent=hasArchive?'Your archive settings':'Let’s set up your archive';
+      $('card-description').textContent=hasArchive?'Update your diary feed, TMDB key or film collection.':'Start with your Letterboxd data export ZIP.';
+      button.textContent=hasArchive?'Add another export ZIP':'Choose export ZIP';
+      $('archive-step').open=!hasArchive;
+      $('archive-step-label').textContent=hasArchive?'Add more films from another export':'Choose your Letterboxd export ZIP';
+      $('archive-step-title').querySelector('.step-number').hidden=hasArchive;
+    }
+    const openedFromDashboard=new URLSearchParams(location.search).get('view')==='settings';
+    let archiveReady=openedFromDashboard;
+    renderSettingsLayout(archiveReady);
+    async function loadSettings(){
+      try{
+        const api=window.pywebview.api;
+        const [settings,info,job]=await Promise.all([api.settings(),api.status(),api.metadata_status()]);
+        archiveReady=Boolean(info.has_archive);
+        if(!openedFromDashboard)renderSettingsLayout(archiveReady);
+        $('tmdb-key').value=settings.tmdb_api_key||'';
+        $('rss-urls').value=savedFeeds=(settings.rss_urls||[]).join('\n');
+        if(archiveReady){
+          $('archive-status').textContent=`Archive ready · ${Number(info.diary_entries||0).toLocaleString()} diary entries · ${Number(info.films||0).toLocaleString()} films · ${Number(info.tmdb_matched||0).toLocaleString()} with TMDB details`;
+        }
+        showJob(job);
+        if(job.running)pollTimer=setInterval(pollMetadata,1000);
+      }catch(error){showStatus(error.message||String(error),'error');}
+    }
+    let savedFeeds='';
+    function rssFeeds(){return $('rss-urls').value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);}
+    $('save-feeds').addEventListener('click',async()=>{
+      const button=$('save-feeds'), message=$('rss-status'), field=$('rss-urls');
+      const feeds=rssFeeds();
+      button.disabled=true;
+      try{
+        await window.pywebview.api.save_rss_feeds(feeds);
+        savedFeeds=feeds.join('\n');
+        field.removeAttribute('aria-invalid');
+        message.textContent='RSS feeds saved.';
+      }catch(error){
+        field.setAttribute('aria-invalid','true');
+        message.textContent=error.message||'Could not save RSS feeds.';
+        field.focus();
+      }finally{button.disabled=false;}
+    });
+    $('back-button').addEventListener('click', async () => {
+      const back = $('back-button');
+      if(rssFeeds().join('\n')!==savedFeeds&&!window.confirm('Leave without saving your RSS changes?'))return;
+      const feedback=$('back-error');
+      feedback.textContent='Opening dashboard…';
+      feedback.dataset.state='pending';
+      back.disabled = true;
+      try {
+        await window.pywebview.api.show_dashboard();
+      } catch (error) {
+        feedback.dataset.state='error';
+        feedback.textContent=error.message || 'Could not open the dashboard. Please try again.';
+      } finally {
+        back.disabled = false;
+      }
+    });
     $('download-export').addEventListener('click',async()=>{const button=$('download-export');button.disabled=true;try{await window.pywebview.api.open_external_url('https://letterboxd.com/user/exportdata');showStatus('Letterboxd export page opened in your browser. Download the ZIP there, then return and choose it here.','success');}catch(err){showStatus(err.message||'Could not open the Letterboxd export page.','error');}finally{button.disabled=false;}});
     $('show-key').addEventListener('click',()=>{const field=$('tmdb-key'),visible=field.type==='password';field.type=visible?'text':'password';$('show-key').textContent=visible?'Hide':'Show';});
     saveKey.addEventListener('click',async()=>{saveKey.disabled=true;try{const result=await window.pywebview.api.save_tmdb_key($('tmdb-key').value);showStatus(result.has_api_key?'TMDB credential saved securely on this PC.':'TMDB credential removed.','success');const info=await window.pywebview.api.status();archiveReady=Boolean(info.has_archive);loadPosters.disabled=!result.has_api_key||!archiveReady; if(result.has_api_key&&archiveReady)await startPosterLoading();}catch(err){showStatus(err.message||String(err),'error');}finally{saveKey.disabled=false;}});
     async function pollMetadata(){try{const job=await window.pywebview.api.metadata_status();showJob(job);if(!job.running){clearInterval(pollTimer);pollTimer=null;}}catch(err){clearInterval(pollTimer);showStatus(err.message||String(err),'error');}}
-    async function startPosterLoading(){loadPosters.disabled=true;try{const job=await window.pywebview.api.start_metadata_enrichment();if(!job.started){showStatus('All films in your archive have been checked. No repeat TMDB lookup is needed.','success');loadPosters.disabled=false;return;}showJob(await window.pywebview.api.metadata_status());if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(pollMetadata,1000);}catch(err){showStatus(err.message||String(err),'error');loadPosters.disabled=false;}}
+    async function startPosterLoading(){loadPosters.disabled=true;try{const job=await window.pywebview.api.start_metadata_enrichment();if(!job.started&&!(await window.pywebview.api.metadata_status()).running){showStatus('All films in your archive have been checked. No repeat TMDB lookup is needed.','success');loadPosters.disabled=false;return;}showJob(await window.pywebview.api.metadata_status());if(pollTimer)clearInterval(pollTimer);pollTimer=setInterval(pollMetadata,1000);}catch(err){showStatus(err.message||String(err),'error');loadPosters.disabled=false;}}
     loadPosters.addEventListener('click',startPosterLoading);
-    button.addEventListener('click',async()=>{const info=await window.pywebview.api.status();if(info.has_archive&&!window.confirm('This export will add its films and diary entries to your current archive. Existing entries are kept. Continue?'))return;button.disabled=true;showStatus('Choose your Letterboxd export ZIP…');try{const urls=$('rss-urls').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);await window.pywebview.api.save_settings($('tmdb-key').value,urls);const selected=await window.pywebview.api.choose_export();if(!selected){showStatus('No file selected. Your settings are saved; choose the ZIP when you’re ready.');return;}const file=selected.path.split(/[\\/]/).pop();$('file-name').textContent=file;showStatus('Importing your Letterboxd films and diary…');const result=await window.pywebview.api.import_export(selected.path);const notes=result.warnings?.length?` ${result.warnings.length} items need attention.`:'';showStatus(`Done — ${Number(result.films).toLocaleString()} films and ${Number(result.imported).toLocaleString()} diary entries imported.${notes}`,'success');$('archive-status').textContent=`Archive ready · ${Number(result.imported).toLocaleString()} diary entries · ${Number(result.films).toLocaleString()} films`;$('back-button').hidden=false;document.body.classList.add('has-archive');archiveReady=true;$('step-tag').hidden=true;$('archive-step').open=false;$('archive-step-label').textContent='Add more films from another export';$('archive-step-title').querySelector('.step-number').hidden=true;button.textContent='Add another export ZIP';if($('tmdb-key').value.trim()){try{await window.pywebview.api.start_metadata_enrichment();}catch(enrichError){showStatus(enrichError.message||'TMDB poster lookup could not start.','error');}}setTimeout(()=>window.pywebview.api.show_dashboard(),1200);}catch(err){showStatus(err.message||String(err),'error');}finally{button.disabled=false;}});
+    button.addEventListener('click',async()=>{
+      const feedback=$('import-status');
+      button.disabled=true;
+      try{
+        const info=await window.pywebview.api.status();
+        if(info.has_archive&&!window.confirm('Add this export to your current archive? Existing entries are kept.'))return;
+        const selected=await window.pywebview.api.choose_export();
+        if(!selected){feedback.textContent='No file selected.';return;}
+        feedback.textContent='Importing your Letterboxd films and diary…';
+        const result=await window.pywebview.api.import_export(selected.path);
+        feedback.textContent=Number(result.films).toLocaleString()+' films in your archive.';
+        $('back-button').hidden=false;
+        archiveReady=true;
+        if(rssFeeds().join('\n')!==savedFeeds){
+          feedback.textContent+=' Save your RSS changes before returning to the dashboard.';
+          return;
+        }
+        if((await window.pywebview.api.status()).has_api_key){
+          try{await window.pywebview.api.start_metadata_enrichment();}
+          catch(error){feedback.textContent+=' '+(error.message||'TMDB lookup could not start.');return;}
+        }
+        await window.pywebview.api.show_dashboard();
+      }catch(error){feedback.textContent=error.message||'Could not import the ZIP.';}
+      finally{button.disabled=false;}
+    });
     window.addEventListener('pywebviewready',loadSettings);
   </script>
 </body>

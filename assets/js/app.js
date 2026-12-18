@@ -8,7 +8,8 @@ let sortBy='recent';
 let metadataWasRunning=false,metadataErrorShown=false,metadataPersisted=0,metadataRefreshing=false,tmdbKeySaved=false;
 let libraryVisible=48,tasteVisible=36,tasteMatches=[],tasteReturnContext=null;
 const expandedBreakdowns=new Set(),breakdownData=new Map();
-let activeBreakdownId=null;
+let activeTaste=null;
+let activeBreakdownId=null, rankingLimit=80;
 function safeLetterboxdUrl(value){
   try{const url=new URL(value);return url.protocol==='https:'&&(url.hostname==='letterboxd.com'||url.hostname.endsWith('.letterboxd.com'))?url.href:null;}catch{return null;}
 }
@@ -30,7 +31,7 @@ function displayLanguage(value){
   try{return new Intl.DisplayNames([navigator.language||'en'],{type:'language'}).of(label)||label;}catch{return label;}
 }
 function makeFilmCard(film){
-  const article=document.createElement('article');article.className='film-card';
+  const article=document.createElement('article');article.className='film-card';article.dataset.filmId=film.film_id;
   const open=document.createElement('button');open.type='button';open.className='film-card-open';open.setAttribute('aria-label',`Show details for ${film.title||'this film'}`);open.addEventListener('click',()=>openFilmDetails(film));
   const poster=makePoster(film);open.append(poster);
   const title=document.createElement('span');title.className='film-card-title';title.textContent=film.title||'Untitled film';
@@ -70,7 +71,7 @@ function openFilmDetails(film){
   addFact('Director',film.directors);addFact('Cast',(film.cast||[]).slice(0,8));addFact('Country',film.countries);addFact('Original language',film.original_language);addFact('Last watched',film.lastWatched?formatDiaryDate(film.lastWatched):null);
   if(detailGrid.childElementCount)copy.append(detailGrid);
   if(film.overview){const overview=document.createElement('p');overview.className='film-detail-overview';overview.textContent=film.overview;copy.append(overview);}
-  else{const pending=document.createElement('p');pending.className='film-detail-pending';pending.textContent='Film details are still loading. They’ll appear here when TMDB finds a verified match.';copy.append(pending);}
+  else{const pending=document.createElement('p');pending.className='film-detail-pending';pending.textContent=film.tmdb_id?'No synopsis is available for this film.':metadataWasRunning?'Film details are being checked.':tmdbKeySaved?'No film details found yet. Check remaining films in Settings.':'Add a TMDB key in Settings to look up film details.';copy.append(pending);}
   const filmUrl=safeLetterboxdUrl(film.letterboxd_uri);if(filmUrl){const link=document.createElement('a');link.className='film-detail-link';link.href=filmUrl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Open on Letterboxd ↗';copy.append(link);}
   layout.append(artwork,copy);content.append(layout);
   const entries=Array.isArray(film.diaryEntries)?film.diaryEntries.slice().reverse():[];
@@ -132,18 +133,39 @@ function updateTmdbIdleStatus(){
   else status.textContent=`TMDB details · ${formatNumber(matched)} of ${formatNumber(total)} films matched · ${tmdbKeySaved?'Saved matches stay cached; new films are checked on open':'Save your TMDB key in Settings'}`;
 }
 function showTasteFilms(field,value,headingPrefix='',returnContext=null){
-  const query=String(value??'');tasteReturnContext=returnContext;
+  activeTaste={field,query:String(value??''),headingPrefix};
+  tasteReturnContext=returnContext;
+  tasteVisible=36;
+  tasteMatches=[];
+  updateTasteFilms();
+  byId('taste-results').hidden=false;
+  const dialog=byId('taste-film-dialog');
+  if(!dialog.open)dialog.showModal();
+}
+function updateTasteFilms(){
+  const {field,query,headingPrefix}=activeTaste;
   const matches=dashboard.films.filter(film=>{
     if(field==='release_year')return String(film.release_year||'')===query;
     if(field==='decade')return `${Math.floor(Number(film.release_year)/10)*10}s`===query;
     if(field==='rating')return Number(film.user_rating??film.latestRating).toFixed(1)===query;
+    if(field==='original_language')return displayLanguage(film.original_language).toLowerCase()===displayLanguage(query).toLowerCase();
     const values=Array.isArray(film[field])?film[field]:[];
     return values.some(item=>String(item).toLocaleLowerCase()===query.toLocaleLowerCase());
   });
-  const target=byId('taste-results'),heading=byId('taste-results-title');
+  const heading=byId('taste-results-title');
   heading.textContent=`${matches.length.toLocaleString()} ${matches.length===1?'film':'films'} · ${headingPrefix}${field==='release_year'?'released in ':field==='decade'?'released in ':''}${field==='original_language'?displayLanguage(query):query}`;
-  tasteMatches=matches;tasteVisible=36;renderTasteMatches();
-  target.hidden=false;const dialog=byId('taste-film-dialog');if(!dialog.open)dialog.showModal();
+  if(matches.length&&JSON.stringify(matches)===JSON.stringify(tasteMatches))return;
+  const grid=byId('taste-results-grid');
+  const top=grid.scrollTop;
+  const focused=document.activeElement.closest('.film-card');
+  const filmId=grid.contains(focused)?focused.dataset.filmId:null;
+  tasteMatches=matches;
+  renderTasteMatches();
+  grid.scrollTop=top;
+  if(filmId){
+    const card=Array.from(grid.children).find(item=>item.dataset.filmId===filmId);
+    (card?.querySelector('.film-card-open')||byId('taste-results-back')).focus({preventScroll:true});
+  }
 }
 function appendFilms(target,films,limit,buttonId,countId){
   target.replaceChildren();
@@ -173,8 +195,13 @@ function goBackFromTasteFilms(){
 }
 function setBreakdownData(id,rows,limit,field,displayName=value=>value){
   const onSelect=row=>showTasteFilms(field,row.name),data={rows:Array.isArray(rows)?rows:[],limit,field,displayName,onSelect};breakdownData.set(id,data);
-  renderBreakdown(byId(id),data.rows,expandedBreakdowns.has(id)?data.rows.length:limit,onSelect,displayName);
-  const button=document.querySelector(`[data-breakdown-toggle="${id}"]`);if(button){const count=data.rows.length,label=button.textContent.trim();button.disabled=count<=limit;button.setAttribute('aria-label',`${expandedBreakdowns.has(id)?'Show fewer':'Show all'} ${formatNumber(count)} ${label.toLocaleLowerCase()}`);}
+  const metadataFields=['genres','directors','cast','countries','original_language'];
+  const needsMetadata=dashboard.films.length&&metadataFields.includes(field);
+  const emptyMessage=needsMetadata
+    ? metadataWasRunning?'Waiting for TMDB film details.':tmdbKeySaved?'No TMDB details for this category yet. Check remaining films in Settings.':'Add a TMDB key in Settings to see this breakdown.'
+    : undefined;
+  renderBreakdown(byId(id),data.rows,expandedBreakdowns.has(id)?data.rows.length:limit,onSelect,displayName,emptyMessage);
+  const button=document.querySelector(`[data-breakdown-toggle="${id}"]`);if(button){const count=data.rows.length,label=button.textContent.trim();button.disabled=!count;button.setAttribute('aria-label',`${expandedBreakdowns.has(id)?'Show fewer':'Show all'} ${formatNumber(count)} ${label.toLocaleLowerCase()}`);}
 }
 function renderTasteBreakdown(id,rows,limit,field){
   setBreakdownData(id,rows,limit,field);
@@ -188,14 +215,20 @@ function openBreakdownDialog(id,trigger){
   activeBreakdownId=id;const dialog=byId('breakdown-dialog'),title=byId('breakdown-dialog-title'),kicker=byId('breakdown-dialog-kicker'),search=byId('breakdown-search'),values=(data.rows||[]).filter(row=>row?.name&&Number(row.count)>0);
   title.textContent=trigger.textContent.trim();kicker.textContent=trigger.closest('.dna-panel')?.querySelector('.panel-kicker')?.textContent.trim().toLocaleUpperCase()||'CINEMATIC DNA';
   byId('breakdown-dialog-summary').textContent=`${formatNumber(values.length)} ${decade?'decades':values.length===1?'entry':'entries'} · Select any row to see the films in your archive.`;
-  search.value='';search.placeholder=`Search ${decade?'decades':trigger.closest('.dna-panel')?.querySelector('.panel-kicker')?.textContent.trim().toLocaleLowerCase()||'list'}`;
+  rankingLimit=80;search.value='';search.placeholder=`Search ${decade?'decades':trigger.closest('.dna-panel')?.querySelector('.panel-kicker')?.textContent.trim().toLocaleLowerCase()||'list'}`;
   renderBreakdownDialogRows(values,data);if(!dialog.open)dialog.showModal();window.setTimeout(()=>search.focus(),0);
 }
 function renderBreakdownDialogRows(rows,data){
-  const target=byId('breakdown-dialog-list'),query=byId('breakdown-search').value.trim().toLocaleLowerCase(),filtered=rows.filter(row=>data.displayName(row.name).toLocaleLowerCase().includes(query));target.replaceChildren();
-  if(!filtered.length){const empty=document.createElement('p');empty.className='chart-empty breakdown-empty';empty.textContent=query?'No matches. Try a shorter search.':'No entries are available yet.';target.append(empty);return;}
-  const max=Math.max(...filtered.map(row=>Number(row.count)||0));
-  filtered.forEach((row,index)=>{const button=document.createElement('button');button.type='button';button.className='breakdown-dialog-row';button.setAttribute('aria-label',`Show ${formatNumber(row.count)} films for ${data.displayName(row.name)}`);const rank=document.createElement('span');rank.className='breakdown-dialog-rank';rank.textContent=String(index+1).padStart(2,'0');const copy=document.createElement('span');copy.className='breakdown-dialog-copy';const heading=document.createElement('span');heading.className='breakdown-dialog-row-heading';const name=document.createElement('strong');name.textContent=data.displayName(row.name);const count=document.createElement('span');count.textContent=`${formatNumber(row.count)} films`;heading.append(name,count);const track=document.createElement('span');track.className='breakdown-track';const fill=document.createElement('span');fill.style.width=`${Math.max(0,Math.min(100,(Number(row.count)||0)/max*100))}%`;track.append(fill);copy.append(heading,track);const arrow=document.createElement('span');arrow.className='breakdown-dialog-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';button.append(rank,copy,arrow);button.addEventListener('click',()=>{const returnContext={dialog:'breakdown-dialog',focus:button};byId('breakdown-dialog').close();showTasteFilms(data.field,row.name,'',returnContext);});target.append(button);});
+  const target=byId('breakdown-dialog-list');
+  const query=byId('breakdown-search').value.trim().toLocaleLowerCase();
+  const values=rows.filter(row=>row?.name&&Number(row.count)>0);
+  const filtered=values.map((row,index)=>({row,index})).filter(({row})=>data.displayName(row.name).toLocaleLowerCase().includes(query));
+  target.replaceChildren();
+  byId('breakdown-dialog-summary').textContent=query?formatNumber(filtered.length)+' of '+formatNumber(values.length)+' matches':formatNumber(values.length)+' entries. Select a row to see its films.';
+  const more=byId('ranking-more');more.hidden=filtered.length<=rankingLimit;
+  if(!filtered.length){target.textContent='No matches. Try a shorter search.';return;}
+  const max=values.reduce((highest,row)=>Math.max(highest,Number(row.count)),1);
+  filtered.slice(0,rankingLimit).forEach(({row,index})=>{const button=document.createElement('button');button.type='button';button.className='breakdown-dialog-row';button.setAttribute('aria-label',`Show ${formatNumber(row.count)} films for ${data.displayName(row.name)}`);const rank=document.createElement('span');rank.className='breakdown-dialog-rank';rank.textContent=String(index+1).padStart(2,'0');const copy=document.createElement('span');copy.className='breakdown-dialog-copy';const heading=document.createElement('span');heading.className='breakdown-dialog-row-heading';const name=document.createElement('strong');name.textContent=data.displayName(row.name);const count=document.createElement('span');count.textContent=`${formatNumber(row.count)} films`;heading.append(name,count);const track=document.createElement('span');track.className='breakdown-track';const fill=document.createElement('span');fill.style.width=`${Math.max(0,Math.min(100,(Number(row.count)||0)/max*100))}%`;track.append(fill);copy.append(heading,track);const arrow=document.createElement('span');arrow.className='breakdown-dialog-arrow';arrow.setAttribute('aria-hidden','true');arrow.textContent='↗';button.append(rank,copy,arrow);button.addEventListener('click',()=>{const returnContext={dialog:'breakdown-dialog',focus:button};byId('breakdown-dialog').close();showTasteFilms(data.field,row.name,'',returnContext);});target.append(button);});
 }
 function populateFilter(select,values,firstLabel){const current=select.value;select.replaceChildren(new Option(firstLabel,''));values.forEach(value=>select.add(new Option(value,value)));if([...select.options].some(option=>option.value===current))select.value=current;}
 function renderLibrary(keepVisible=false){
@@ -219,7 +252,7 @@ function renderDashboard(){
   renderActivityChart(byId('activity-chart'),dashboard.analytics.activity_by_month);
   renderRatingChart(byId('rating-chart'),dashboard.analytics.rating_distribution,row=>showTasteFilms('rating',row.rating.toFixed(1),'rated '));
   renderTasteStory(dashboard.analytics);
-  byId('taste-results').hidden=true;
+
   renderTasteBreakdown('genre-breakdown',dashboard.analytics.genres,6,'genres');
   renderTasteBreakdown('director-breakdown',dashboard.analytics.directors,6,'directors');
   renderTasteBreakdown('actor-breakdown',dashboard.analytics.actors,8,'cast');
@@ -227,22 +260,24 @@ function renderDashboard(){
   setBreakdownData('language-breakdown',dashboard.analytics.languages,8,'original_language',value=>displayLanguage(value));
   renderTasteBreakdown('release-year-breakdown',dashboard.analytics.release_years,10,'release_year');
   renderDecades(dashboard.analytics.decades);
-  const decadeToggle=document.querySelector('[data-breakdown-toggle="decade-breakdown"]');if(decadeToggle){decadeToggle.disabled=(dashboard.analytics.decades||[]).length<=6;decadeToggle.setAttribute('aria-label',`${expandedBreakdowns.has('decade-breakdown')?'Show fewer':'Show all'} ${(dashboard.analytics.decades||[]).length} decades`);}
+  const decadeToggle=document.querySelector('[data-breakdown-toggle="decade-breakdown"]');if(decadeToggle){decadeToggle.disabled=(dashboard.analytics.decades||[]).length===0;decadeToggle.setAttribute('aria-label',`${expandedBreakdowns.has('decade-breakdown')?'Show fewer':'Show all'} ${(dashboard.analytics.decades||[]).length} decades`);}
   populateFilter(byId('genre-filter'),[...new Set(dashboard.films.flatMap(film=>film.genres||[]))].sort((a,b)=>a.localeCompare(b)),'All genres');
   populateFilter(byId('decade-filter'),[...new Set(dashboard.films.map(film=>film.release_year).filter(Boolean).map(year=>`${Math.floor(Number(year)/10)*10}s`))].sort(),'All decades');
-  renderLibrary();
+  renderLibrary(true);
+  if(activeTaste&&byId('taste-film-dialog').open)updateTasteFilms();
   if(!metadataWasRunning)updateTmdbIdleStatus();
 }
 function bindControls(){
   document.querySelectorAll('[data-breakdown-toggle]').forEach(button=>button.addEventListener('click',()=>toggleBreakdown(button.dataset.breakdownToggle)));
-  byId('film-search').addEventListener('input',event=>{filters.query=event.target.value;renderLibrary();});
+  let searchTimer;
+  byId('film-search').addEventListener('input',event=>{filters.query=event.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(renderLibrary,120);});
   byId('genre-filter').addEventListener('change',event=>{filters.genre=event.target.value;renderLibrary();});
   byId('decade-filter').addEventListener('change',event=>{filters.decade=event.target.value;renderLibrary();});
   byId('rating-filter').addEventListener('change',event=>{filters.minRating=event.target.value;renderLibrary();});
   byId('sort-films').addEventListener('change',event=>{sortBy=event.target.value;renderLibrary();});
   byId('taste-results-back').addEventListener('click',goBackFromTasteFilms);
   byId('taste-results-close').addEventListener('click',()=>byId('taste-film-dialog').close());
-  byId('taste-film-dialog').addEventListener('close',()=>{tasteReturnContext=null;});
+  byId('taste-film-dialog').addEventListener('close',()=>{if(!byId('taste-film-dialog').open){tasteReturnContext=null;activeTaste=null;}});
   byId('taste-film-dialog').addEventListener('click',event=>{if(event.target===byId('taste-film-dialog'))byId('taste-film-dialog').close();});
   byId('library-load-more').addEventListener('click',()=>{libraryVisible+=48;renderLibrary(true);});
   byId('taste-load-more').addEventListener('click',()=>{tasteVisible+=36;renderTasteMatches();});
@@ -250,7 +285,9 @@ function bindControls(){
   byId('film-detail-dialog').addEventListener('click',event=>{if(event.target===byId('film-detail-dialog'))byId('film-detail-dialog').close();});
   byId('breakdown-dialog-close').addEventListener('click',()=>byId('breakdown-dialog').close());
   byId('breakdown-dialog').addEventListener('click',event=>{if(event.target===byId('breakdown-dialog'))byId('breakdown-dialog').close();});
-  byId('breakdown-search').addEventListener('input',()=>{const data=activeBreakdownId==='decade-breakdown'?{rows:dashboard.analytics.decades||[],field:'decade',displayName:value=>value}:breakdownData.get(activeBreakdownId);if(data)renderBreakdownDialogRows(data.rows,data);});
+  byId('ranking-more').addEventListener('click',()=>{rankingLimit+=80;refreshRanking();});
+  byId('breakdown-search').addEventListener('input',()=>{rankingLimit=80;refreshRanking();});
+  function refreshRanking(){const data=activeBreakdownId==='decade-breakdown'?{rows:dashboard.analytics.decades||[],field:'decade',displayName:value=>value}:breakdownData.get(activeBreakdownId);if(data)renderBreakdownDialogRows(data.rows,data);}
   const featured=byId('featured-poster');featured.addEventListener('click',()=>{const film=dashboard.films.find(item=>item.film_id===featured.dataset.filmId);if(film)openFilmDetails(film);});featured.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();featured.click();}});
   byId('featured-title').addEventListener('click',()=>{const film=dashboard.films.find(item=>item.film_id===featured.dataset.filmId);if(film)openFilmDetails(film);});
 }
@@ -259,11 +296,11 @@ function bindDesktopControls(){
   const settings=byId('desktop-settings'),sync=byId('desktop-sync');settings.hidden=false;sync.hidden=false;
   document.body.classList.add('has-tmdb-status');
   const status=byId('load-status');status.classList.add('is-persistent');status.dataset.state='idle';status.textContent='TMDB details · checking your archive…';
-  window.pywebview.api.status().then(info=>{tmdbKeySaved=Boolean(info.has_api_key);updateTmdbIdleStatus();}).catch(error=>console.error('TMDB status check failed:',error));
+  window.pywebview.api.status().then(info=>{tmdbKeySaved=Boolean(info.has_api_key);if(dashboard.films.length)renderDashboard();updateTmdbIdleStatus();}).catch(error=>console.error('TMDB status check failed:',error));
   byId('footer-privacy').textContent='Your diary and app settings are stored on this computer. TMDB receives film search requests when metadata enrichment is enabled.';
   if(!settings.dataset.bound){settings.dataset.bound='true';settings.addEventListener('click',async()=>{try{await window.pywebview.api.open_settings();}catch(error){console.error('Could not open Settings:',error);const status=byId('load-status');status.classList.remove('is-hidden');status.dataset.state='error';status.textContent=error.message||'Settings could not be opened. Close and reopen the app, then try again.';}});}
-  if(!sync.dataset.bound){sync.dataset.bound='true';sync.addEventListener('click',async()=>{const status=byId('load-status');status.classList.remove('is-hidden');status.dataset.state='loading';status.textContent='Checking your Letterboxd RSS feeds…';sync.disabled=true;try{const result=await window.pywebview.api.sync_now();await loadArchive();status.textContent=`Sync complete · ${result.synced} new entries`;status.dataset.state='complete';}catch(error){status.textContent=error.message||'RSS sync failed. Check Settings and try again.';status.dataset.state='error';}finally{sync.disabled=false;window.setTimeout(()=>{if(!metadataWasRunning)updateTmdbIdleStatus();},6500);}});}
-  if(!window.desktopMetadataPolling){window.desktopMetadataPolling=true;window.setInterval(async()=>{try{const job=await window.pywebview.api.metadata_status(),status=byId('load-status');if(job.running){metadataWasRunning=true;status.dataset.state='loading';if(job.persisted>metadataPersisted&&!metadataRefreshing){metadataRefreshing=true;try{await loadArchive();metadataPersisted=job.persisted;}finally{metadataRefreshing=false;}}status.classList.remove('is-hidden');status.textContent=job.phase==='validating'?'TMDB · checking the saved credential…':`TMDB · ${job.current_film||'Starting poster lookup'} · ${formatNumber(job.completed)} of ${formatNumber(job.total)} checked · Diary-dated films first · bulk archive follows by release year`;}else if(metadataWasRunning){metadataWasRunning=false;if(!metadataRefreshing)await loadArchive();metadataPersisted=0;status.classList.remove('is-hidden');if(job.state==='complete'){status.dataset.state='complete';status.textContent=`TMDB lookup complete · ${formatNumber(job.enriched)} films matched${job.warnings?` · ${formatNumber(job.warnings)} need a title check`:''}`;}else{status.dataset.state='error';status.textContent=job.error||'TMDB poster lookup did not finish.';}}else if(job.state==='error'&&!metadataErrorShown){metadataErrorShown=true;status.dataset.state='error';status.classList.remove('is-hidden');status.textContent=job.error||'TMDB poster lookup failed. Check Settings.';}else if(status.dataset.state!=='complete'&&status.dataset.state!=='error')updateTmdbIdleStatus();}catch(error){console.error('TMDB progress check failed:',error);}},1200);}
+  if(!sync.dataset.bound){sync.dataset.bound='true';sync.addEventListener('click',async()=>{const status=byId('sync-status');status.hidden=false;status.dataset.state='loading';status.textContent='Checking your Letterboxd RSS feeds…';sync.disabled=true;try{const result=await window.pywebview.api.sync_now();await loadArchive();status.textContent=`Sync complete · ${result.synced} new entries`;status.dataset.state='complete';}catch(error){status.textContent=error.message||'RSS sync failed. Check Settings and try again.';status.dataset.state='error';}finally{sync.disabled=false;window.setTimeout(()=>{if(!metadataWasRunning)updateTmdbIdleStatus();},6500);}});}
+  if(!window.desktopMetadataPolling){window.desktopMetadataPolling=true;window.setInterval(async()=>{try{const job=await window.pywebview.api.metadata_status(),status=byId('load-status');const startup=await window.pywebview.api.launch_status?.();if(startup?.sync&&!window.startupSyncShown){window.startupSyncShown=true;const banner=byId('sync-status');if(banner.hidden){banner.hidden=false;banner.textContent=startup.error||('Startup sync complete · '+startup.synced+' new entries');}}if(job.running){metadataWasRunning=true;status.dataset.state='loading';if(job.persisted>metadataPersisted&&!metadataRefreshing){metadataRefreshing=true;try{await loadArchive();metadataPersisted=job.persisted;}finally{metadataRefreshing=false;}}status.classList.remove('is-hidden');status.textContent=job.phase==='validating'?'TMDB · checking the saved credential…':`TMDB · ${job.current_film||'Starting poster lookup'} · ${formatNumber(job.completed)} of ${formatNumber(job.total)} checked · Diary-dated films first · bulk archive follows by release year`;}else if(metadataWasRunning){metadataWasRunning=false;if(!metadataRefreshing)await loadArchive();metadataPersisted=0;status.classList.remove('is-hidden');if(job.state==='complete'){status.dataset.state='complete';status.textContent=`TMDB lookup complete · ${formatNumber(job.enriched)} films matched${job.warnings?` · ${formatNumber(job.warnings)} need a title check`:''}`;}else{status.dataset.state='error';status.textContent=job.error||'TMDB poster lookup did not finish.';}}else if(job.state==='error'&&!metadataErrorShown){metadataErrorShown=true;status.dataset.state='error';status.classList.remove('is-hidden');status.textContent=job.error||'TMDB poster lookup failed. Check Settings.';}else if(status.dataset.state!=='complete'&&status.dataset.state!=='error')updateTmdbIdleStatus();}catch(error){console.error('TMDB progress check failed:',error);}},1200);}
 }
 function bindNavigation(){
   if(!('IntersectionObserver' in window))return;const links=[...document.querySelectorAll('.primary-nav a')];const targets=links.map(link=>document.querySelector(link.getAttribute('href'))).filter(Boolean);

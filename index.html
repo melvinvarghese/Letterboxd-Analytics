@@ -31,12 +31,13 @@
       <div class="header-meta"><span class="live-dot"></span><span>PERSONAL ARCHIVE</span><button id="desktop-settings" type="button" hidden>Settings</button><button id="desktop-sync" type="button" hidden>Sync now</button></div>
     </div>
   </header>
+  <p id="sync-status" class="sync-status section-wrap" role="status" hidden></p>
   <main id="main">
     <section class="hero section-wrap" id="top" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> Your film history</p>
-        <h1 id="hero-title">A life in<br><em>films.</em></h1>
-        <p class="hero-lead">Every film leaves a trace. See the directors, performers, places and eras that shape your film life.</p>
+
+        <h1 id="hero-title">Your film history</h1>
+        <p class="hero-lead">Explore your diary, ratings and cinematic DNA.</p>
       </div>
       <aside class="featured-film" id="featured-film" aria-label="Most recently watched film">
         <div class="featured-poster" id="featured-poster">
@@ -128,7 +129,6 @@
         <p class="privacy-note">Your diary and settings stay on this computer. Poster images are loaded from TMDB.</p>
       </div>
     </section>
-  </main>
   <dialog class="film-detail-dialog" id="film-detail-dialog" aria-labelledby="film-detail-title">
     <article class="film-detail-modal">
       <button class="film-detail-close" id="film-detail-close" type="button" aria-label="Close film details">×</button>
@@ -141,8 +141,9 @@
         <div><p class="eyebrow"><span class="eyebrow-line"></span><span id="breakdown-dialog-kicker">CINEMATIC DNA</span></p><h2 id="breakdown-dialog-title">Explore your collection</h2><p class="breakdown-dialog-summary" id="breakdown-dialog-summary"></p></div>
         <button class="breakdown-dialog-close" id="breakdown-dialog-close" type="button" aria-label="Close ranking">×</button>
       </header>
-      <label class="breakdown-search"><span aria-hidden="true">⌕</span><input id="breakdown-search" type="search" placeholder="Find in this list" autocomplete="off"><kbd>Esc</kbd></label>
+      <label class="breakdown-search"><span aria-hidden="true">⌕</span><input id="breakdown-search" type="search" aria-label="Search this ranking" placeholder="Find in this list" autocomplete="off"><kbd>Esc</kbd></label>
       <div class="breakdown-dialog-list" id="breakdown-dialog-list"></div>
+      <button id="ranking-more" class="library-more" type="button" hidden>Show more entries</button>
     </section>
   </dialog>
   <footer class="site-footer">
@@ -151,6 +152,7 @@
     <p class="footer-privacy" id="footer-privacy">Your dashboard is public when deployed through free GitHub Pages from a public repository.</p>
     <a href="#top" class="back-top">Back to top</a>
   </footer>
+  </main>
   <div class="load-status" id="load-status" role="status" aria-live="polite">Loading your cinema archive…</div>
 </body>
 </html>

@@ -128,9 +128,9 @@ button, select, input { accent-color: var(--green); }
 .taste-story-copy > p:last-child { max-width: 600px; margin: 10px 0 0; color: #aeb9b0; font-size: 12px; line-height: 1.7; }
 .taste-tags { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .taste-tag { min-width: 0; padding: 11px 12px; border: 1px solid var(--line); border-radius: 8px; background: rgba(6,10,7,.55); }
-.taste-tag-label { display: block; overflow: hidden; color: var(--dim); font-size: 8px; font-weight: 800; letter-spacing: .13em; text-overflow: ellipsis; white-space: nowrap; }
+.taste-tag-label { display: block; overflow: hidden; color: var(--dim); font-size: 12px; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
 .taste-tag strong { display: block; overflow: hidden; margin-top: 5px; color: var(--ink); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.taste-tag small { display: block; margin-top: 2px; color: var(--green); font-size: 9px; }
+.taste-tag small { display: block; margin-top: 2px; color: var(--green); font-size: 12px; }
 .taste-footnote { grid-column: 1 / -1; margin: 0; padding-top: 12px; border-top: 1px solid var(--line-soft); color: var(--dim); font-size: 10px; }
 .taste-footnote.is-incomplete { padding: 10px 12px; border: 1px solid rgba(236,184,100,.3); border-radius: 5px; background: rgba(236,184,100,.06); color: #d8bd8d; font-size: 10px; }
 .dna-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
@@ -275,7 +275,7 @@ button, select, input { accent-color: var(--green); }
 .load-status.is-persistent[data-state="error"]::before { background: #ff9d91; }
 .load-status.is-persistent.is-hidden { opacity: 1; transform: none; }
 @keyframes tmdb-pulse { to { opacity: .35; } }
-body.has-tmdb-status { padding-bottom: 44px; }
+
 @keyframes hero-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1100px) {
   .header-inner, .section-wrap, .section, .site-footer { width: min(var(--content), calc(100% - 48px)); }
@@ -477,38 +477,6 @@ body { background: var(--bg); }
 .diary-entry-rating { color: var(--green); font-weight: 700; }
 .diary-entry-review { margin: 4px 0 0; color: #c1cbc3; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* Desktop sizing tuned for the actual WebView canvas. Keep the dashboard calm
-   at the 920px minimum while allowing the maximized library to breathe. */
-@media (min-width: 761px) {
-  .header-inner, .section-wrap, .section, .site-footer { width: min(1680px, calc(100% - 64px)); }
-  .header-inner { gap: clamp(16px, 2vw, 34px); }
-  .primary-nav { gap: clamp(14px, 1.8vw, 28px); }
-  .hero { min-height: clamp(330px, 42vh, 470px); padding-top: clamp(24px, 4vh, 42px); }
-  .hero-stats { margin-top: clamp(24px, 3vh, 38px); }
-  .section { padding-top: clamp(48px, 6vh, 72px); }
-  .section-activity { padding-top: 20px; }
-  .recent-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .activity-grid { grid-template-columns: minmax(0, 1.3fr) minmax(300px, .7fr); }
-  .dna-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .breakdown-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .film-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 20px 14px; }
-}
-@media (min-width: 1200px) {
-  .film-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-}
-@media (min-width: 1500px) {
-  .film-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-}
-@media (min-width: 761px) and (max-width: 980px) {
-  .header-inner, .section-wrap, .section, .site-footer { width: calc(100% - 40px); }
-  .hero { grid-template-columns: minmax(0, 1.2fr) minmax(205px, .8fr); column-gap: 24px; }
-  .hero h1 { font-size: clamp(3.4rem, 6.4vw, 4.8rem); }
-  .featured-film { max-width: 250px; }
-  .header-inner { flex-wrap: wrap; }
-  .primary-nav { gap: 14px; }
-  .film-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-}/* Desktop sizing tuned for the actual WebView canvas. Keep the dashboard calm
-   at the 920px minimum while allowing the maximized library to breathe. */
 @media (min-width: 761px) {
   .header-inner, .section-wrap, .section, .site-footer { width: min(1680px, calc(100% - 64px)); }
   .header-inner { gap: clamp(16px, 2vw, 34px); }
@@ -554,4 +522,38 @@ body { background: var(--bg); }
 @media (max-height: 580px) {
   .site-header { position: static; }
   dialog { max-height: 92vh; overflow-y: auto; }
+}
+body:has(.load-status.is-persistent){height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body:has(.load-status.is-persistent) #main{flex:1;min-height:0;overflow:auto;scroll-padding-top:20px}
+
+.load-status.is-persistent{position:static;flex:none;box-shadow:none}
+.site-header{flex:none;backdrop-filter:none}
+.sync-status{margin:10px auto 0;padding:10px 14px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.sync-status[data-state=error]{color:#ffafa2}
+.hero{min-height:0;padding-top:18px;gap:12px 30px}
+.hero h1{font-size:clamp(28px,4vw,52px);letter-spacing:-.04em}
+.hero .featured-film{display:none}
+.hero-copy{grid-column:1/-1;padding:0}
+.hero-lead{margin:7px 0}
+.hero-stats{margin-top:5px}
+.section-activity .section-heading{display:none}
+.section-activity{padding-top:24px}
+.recent-section{margin-bottom:26px}
+.panel-title-toggle:disabled::after{content:none}
+#ranking-more{align-self:center;margin:10px}
+#taste-results-grid .chart-empty{grid-column:1/-1}
+.stat-label,.stat-foot,.film-card-meta,.film-card-title,.panel-unit,.panel-kicker,.rating-row,.chart-axis,.chart-note,.library-result{font-size:12px}
+.rating-row{min-height:32px}
+.month-counts{margin-top:14px;color:var(--ink);font-size:13px}
+.month-counts summary{cursor:pointer}
+.month-counts table{margin-top:10px;border-collapse:collapse;width:100%;text-align:left}
+.month-counts :is(th,td){padding:5px 8px;border-bottom:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+@media(max-width:760px){
+  .film-grid:not(.taste-results-grid){grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}
+  .site-header .header-inner{padding-top:6px}
+  .primary-nav a{padding:6px 0}
+  .hero-stats{grid-template-columns:repeat(auto-fit,minmax(100px,1fr))}
+  .hero-stat:nth-child(n){min-height:0;grid-column:auto;padding:8px 6px;border:0}
+  .hero-stat strong{font-size:21px}
 }

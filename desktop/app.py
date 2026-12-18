@@ -137,6 +137,9 @@ class DesktopAPI:
         self._save_settings(settings)
         return {"saved": True}
 
+    def save_rss_feeds(self, rss_urls: list[str]) -> dict:
+        return self.save_settings(self._settings().get("tmdb_api_key", ""), rss_urls)
+
     def save_tmdb_key(self, tmdb_api_key: str) -> dict:
         settings = self._settings()
         settings["tmdb_api_key"] = str(tmdb_api_key).strip()
@@ -398,7 +401,7 @@ class DesktopAPI:
     def open_settings(self) -> None:
         self.start_dashboard_server()
         window = webview.windows[0]
-        window.load_url(f"http://127.0.0.1:{self._server.server_port}/desktop/setup.html")
+        window.load_url(f"http://127.0.0.1:{self._server.server_port}/desktop/setup.html?view=settings")
 
     def open_external_url(self, url: str) -> dict:
         parsed = urlparse(str(url))
@@ -408,7 +411,8 @@ class DesktopAPI:
         return {"opened": True}
 
     def show_dashboard(self) -> None:
-        self._build("build", env={})
+        if not self._paths.analytics.is_file():
+            self._build("build", env={})
         self.start_dashboard_server()
         webview.windows[0].load_url(self.dashboard_url())
 
