@@ -20,18 +20,6 @@ Letterboxd Analytics is a free, self-hosted GitHub template. Each person runs th
 - Poster-led film library with search, filters and sorting.
 - Responsive layout, keyboard-friendly controls and reduced-motion support.
 
-## Before you use it: privacy
-
-The free GitHub Pages option for personal GitHub accounts requires a public repository. Your generated dashboard and committed diary data are public. The initial export ZIP is public while committed, and deleting it later does not erase it from Git history. Read [Privacy and data visibility](docs/PRIVACY.md) before uploading any export. If you need a private dashboard, do not use this public free-hosting setup.
-
-## Get started
-
-1. Select **Use this template** to create your own repository.
-2. Follow the [setup guide](docs/SETUP.md) to upload your export, add GitHub Actions secrets, enable Pages and run the initial import.
-3. Visit the GitHub Pages URL shown in your repository settings.
-
-After the initial import, you do not need to upload the ZIP again. The daily workflow checks your Letterboxd RSS feed and merges new entries into your persistent archive.
-
 ## Technology
 
 - Python standard library for importing, syncing and analytics.
@@ -40,9 +28,6 @@ After the initial import, you do not need to upload the ZIP again. The daily wor
 - HTML, CSS and vanilla JavaScript for the interactive dashboard.
 - TMDB API for film metadata and artwork.
 
-## Project status
-
-The web dashboard and local Windows desktop app share the same importer, RSS sync, archive and analytics pipeline. Desktop RSS syncing runs at app launch and on request, not while closed. Automated tests cover the synthetic-data import, sync and site-build pipeline; before using a real Letterboxd export, read the privacy guides and keep a backup of the local archive.
 
 ## Credits and trademarks
 
